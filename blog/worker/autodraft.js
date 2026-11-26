@@ -211,3 +211,143 @@ export async function runDaily(env) {
   for (const c of cfg.categories) out.push(await makeDraft(env, c, 'cron'));
   return out;
 }
+
+/* ---------- 글감 → 초안 ----------
+   관리자가 글감 카드를 '초안'으로 옮기면, 그 글감(제목·메모·적어 둔 내용)대로 Claude가 초안을 써서 같은 글에 넣는다.
+   - 원래 글감(제목·요약·본문·메모)은 ideaBackup에 보관하고 메모 아래에도 남긴다
+   - 확정되지 않은 정보(이벤트 혜택·기간, 업데이트 내역, 요금, 수치)는 지어내지 않고 [ ] 자리로 남긴다
+   - 고객 이야기·인터뷰는 실제 인물·발언을 지어내지 않고 질문·구성 틀만 쓴다 */
+const MORIAH_FACTS = `
+- 모리아AI: 주식회사 모리아타운의 현장 운영형 AI 솔루션. "아이디어를 AI 솔루션으로 바꿉니다. 기획에서 실행까지 함께합니다."
+- 정해진 기능을 파는 대신 운영 목적에 맞는 기능만 골라 조합해 맞춤 제작하고, 현장 운영까지 함께한다. 개발 인력 없이 도입할 수 있다.
+- 진행 방식 4단계: 현장 분석(운영 흐름 정리) → 맞춤 설계(필요 기능 선별, 사용자 화면과 운영 구조 함께 설계) → 운영 연결(사용자 경험과 관리자 흐름을 하나로) → 확장 계획(도입 이후 단계적 확장)
+- 서비스 영역: 취업 지원(AI 증명사진 — 얼굴은 그대로 두고 배경과 옷만 규격에 맞게, AI 모의면접 — AI 면접관과 대화하며 시선·자세·표정까지, 직무 찾기·서류·기업 매칭까지 단계별), 비즈니스·창작(기업 브리핑, 커리큘럼 디자이너, 사업 기획·디자인 제작·AI 스튜디오), 체험존(AI 관상, 퍼스널 컬러, 운세·변신·반려동물 콘텐츠)
+- 홈페이지 서비스 라인업: 7개 영역 25종 서비스(moriahai.com/services)
+- 전국 박람회·기관 행사 28곳 운영(도입사례: moriahai.com/cases)
+- 블로그 안 링크는 서비스 소개 페이지 <a href="service.html">서비스 소개 페이지</a>와 도입 문의 https://moriahai.com/contact 만 쓴다
+`;
+const SITE_WRITER = {
+  selb: { about: 'SelB(AI 셀프 브랜딩 · AI 명함 서비스) 블로그', facts: FACTS, images: true },
+  moriahai: { about: '모리아AI(박람회·기관 행사 현장 운영형 AI 솔루션) 블로그', facts: MORIAH_FACTS, images: false },
+};
+const IDEA_SCHEMA = {
+  type: 'object',
+  properties: {
+    title: { type: 'string', description: '글 제목 (글감 제목을 살려 다듬기, 말머리 [안내]·[기능 소개] 등은 유지)' },
+    summary: { type: 'string', description: '목록과 글 상단에 보이는 요약 1~2문장 (80~140자)' },
+    tags: { type: 'array', items: { type: 'string' }, description: '태그 2~5개 (# 없이)' },
+    thumbnail: { type: 'string', description: '대표 사진 경로 (사진 목록이 있을 때만, 없으면 빈 문자열)' },
+    body_html: { type: 'string', description: '본문 HTML' },
+    check_notes: { type: 'string', description: '편집자가 발행 전에 확인하거나 채울 점 ([ ]로 남긴 자리 포함, 없으면 빈 문자열)' },
+  },
+  required: ['title', 'summary', 'tags', 'thumbnail', 'body_html', 'check_notes'],
+  additionalProperties: false,
+};
+const textOf = html => String(html || '').replace(/<(br|\/p|\/h\d|\/li|\/tr|\/blockquote)[^>]*>/gi, '\n').replace(/<[^>]*>/g, ' ')
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+
+function ideaSystem(site, catLabel) {
+  const w = SITE_WRITER[site];
+  return `당신은 ${w.about}의 전속 작가입니다. 편집자가 남긴 글감(제목·메모·적어 둔 재료)을 받아, 그 글감대로 블로그 초안 한 편을 씁니다. 사람 편집자가 검토한 뒤 발행합니다.
+
+[서비스에 대해 쓸 수 있는 사실]
+${w.facts}
+- 글감 메모에 '근거'로 적힌 사실, 글감 재료와 '이미 발행된 글' 요약에 나온 사실도 쓸 수 있습니다.
+이 범위 밖의 기능, 메뉴 이름, 요금, 숫자, 일정, 혜택, 통계는 지어내지 마세요.
+
+[글감을 따르는 법]
+- 글감의 주제·목표·구성 메모를 따릅니다. 재료에 이미 좋은 문장이 있으면 살려서 다듬습니다.
+- 메모의 ⚠ 표시는 확인되지 않은 것입니다. 그 내용은 단정하지 말고 [확인 필요: …] 자리로 남깁니다.
+- 아직 정해지지 않은 정보(이벤트 기간·혜택·당첨 인원·발표일·참여 방법, 업데이트 내역, 요금, 수치)는 [기간]처럼 대괄호 자리로 남기고 지어내지 않습니다.
+- 고객 이야기·인터뷰·후기 글감이면 실제 인물·회사·발언을 지어내지 않습니다. 인물 소개 자리, 질문, [답변] 자리로 된 인터뷰 틀과 도입·마무리 문단을 씁니다.
+
+[분량과 구성]
+- '${catLabel}' 카테고리 글입니다. 정보 글은 본문 2,000~3,000자(HTML 태그 제외): 도입(독자의 상황·고민) → 소제목 4~6개 → 마무리(정리 + 오늘 해 볼 행동 하나). 이벤트·공지·인터뷰 틀처럼 짧아야 맞는 글은 짧게 씁니다.
+- 바로 써먹을 수 있는 예시, 표, 체크리스트, 단계별 방법을 알맞게 넣습니다. 강조 박스(blockquote)는 1개 이상.
+- 말투: "~해요/~입니다"를 섞은 친근한 존댓말. 과장·광고 문구 금지. 서비스 연결은 주로 후반부에 자연스럽게.
+
+[본문 HTML 규칙]
+- 쓸 수 있는 태그: <p>, <h2>, <h3>, <ul>, <ol>, <li>, <strong>, <em>, <blockquote><p>…</p></blockquote>, <table><thead><tr><th>…</th></tr></thead><tbody><tr><td>…</td></tr></tbody></table>, <hr>, <a href="…">.
+${w.images ? `- 사진은 태그 대신 한 줄에 [[IMG:경로|캡션]] 형식으로 2~3장 넣습니다. 경로는 아래 목록에 있는 것만, 같은 사진은 한 번만.
+
+[쓸 수 있는 사진]
+${IMAGE_LIST}` : '- 본문에 사진은 넣지 않습니다(편집자가 직접 넣어요). thumbnail은 빈 문자열로 둡니다.'}`;
+}
+
+// 글감 하나를 초안으로 써서 같은 글에 저장 → { ok, post } 또는 { ok:false, error, post }
+export async function writeFromIdea(env, id, catLabel) {
+  const load = async () => { const r = await env.DB.prepare('SELECT data FROM posts WHERE id = ?1').bind(id).first(); return r ? Object.assign(JSON.parse(r.data), { id }) : null; };
+  const store = p => env.DB.prepare('UPDATE posts SET status = ?2, data = ?3, updated_at = ?4 WHERE id = ?1').bind(id, p.status, JSON.stringify(p), Date.now()).run();
+  const at = Date.now();
+  const idea = await load();
+  if (!idea) return { ok: false, error: '글을 찾을 수 없어요' };
+  const site = idea.site || 'selb';
+  try {
+    if (!SITE_WRITER[site]) throw new Error('이 서비스는 AI 초안을 지원하지 않아요');
+    if (!env.ANTHROPIC_API_KEY) throw new Error('Claude API 키가 없어요. 터미널에서 npx wrangler secret put ANTHROPIC_API_KEY 로 넣어 주세요.');
+    idea.writing = at; delete idea.writeError; await store(idea);
+
+    const { results } = await env.DB.prepare('SELECT data FROM posts').all();
+    const others = results.map(r => JSON.parse(r.data)).filter(p => (p.site || 'selb') === site && p.id !== id);
+    const pub = others.filter(p => p.status === 'published').map(p => `- ${p.title}${p.summary ? ' — ' + String(p.summary).slice(0, 120) : ''}`).join('\n');
+    const all = others.filter(p => p.status !== 'trash').map(p => `- [${p.category}] ${p.title}`).join('\n');
+    const material = textOf(idea.body).slice(0, 12000);
+    const userMsg = `아래 글감으로 초안을 써 주세요.
+
+[글감 제목]
+${idea.title}
+
+[글감 메모]
+${idea.memo || '(없음)'}
+
+[지금 적혀 있는 재료]
+${material || '(없음)'}
+
+[이미 발행된 글 — 사실 참고용]
+${pub || '(없음)'}
+
+[블로그의 다른 글 — 같은 내용을 반복하지 마세요]
+${all || '(없음)'}`;
+
+    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+    const stream = client.beta.messages.stream({
+      model: 'claude-opus-5-5',
+      max_tokens: 32000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'high', format: { type: 'json_schema', schema: IDEA_SCHEMA } },
+      system: ideaSystem(site, catLabel || idea.category),
+      messages: [{ role: 'user', content: userMsg }],
+    });
+    const msg = await stream.finalMessage();
+    if (msg.stop_reason === 'refusal') throw new Error('모델이 요청을 거절했어요');
+    if (msg.stop_reason === 'max_tokens') throw new Error('글이 너무 길어 중간에 끊겼어요');
+    let d;
+    try { d = JSON.parse(msg.content.filter(b => b.type === 'text').map(b => b.text).join('')); } catch (e) { throw new Error('응답 형식을 읽지 못했어요'); }
+
+    const body = finishBody(d.body_html);
+    const textLen = body.replace(/<[^>]*>/g, '').length;
+    const p = (await load()) || idea;   // 쓰는 동안 바뀐 값(카테고리 등)은 살린다
+    const stamp = new Date(at + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+    p.ideaBackup = { title: idea.title, summary: idea.summary || '', body: idea.body || '', memo: idea.memo || '', format: idea.format || '', at };
+    p.title = String(d.title || idea.title).slice(0, 120);
+    p.summary = String(d.summary || '').slice(0, 300);
+    p.tags = (d.tags || []).slice(0, 6).map(t => String(t).replace(/^#/, '').slice(0, 20));
+    if (!p.thumbnail && SITE_WRITER[site].images && IMAGES[d.thumbnail]) p.thumbnail = d.thumbnail;
+    p.body = body; p.format = 'html'; p.images = {};
+    p.memo = [
+      `[AI 초안] ${stamp} 글감대로 작성 · 본문 ${textLen}자 · 발행 전에 내용·사실·사진을 확인해 주세요.`,
+      d.check_notes ? '⚠ 확인할 점: ' + d.check_notes : null,
+      '', '── 원래 글감 ──', '제목: ' + idea.title, idea.memo || null,
+    ].filter(x => x !== null).join('\n').trim();
+    p.status = 'draft';
+    delete p.writing; delete p.writeError;
+    await store(p);
+    return { ok: true, post: p };
+  } catch (e) {
+    const error = (e && e.message) || String(e);
+    const p = await load().catch(() => null);
+    if (p) { delete p.writing; p.writeError = error.slice(0, 200); await store(p).catch(() => {}); }
+    return { ok: false, error, post: p };
+  }
+}
