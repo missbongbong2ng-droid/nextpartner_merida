@@ -8,7 +8,7 @@
 // - /img/*     : R2에 올린 이미지
 // - 매일 06:00(한국 시간) 예약 작업: SelB 자동 초안 (worker/autodraft.js)
 
-import { AUTODRAFT_CATS, getAutodraftConfig, getAutodraftLog, makeDraft, runDaily, writeFromIdea } from './autodraft.js';
+import { AUTODRAFT_CATS, getAutodraftConfig, getAutodraftLog, makeDraft, runDaily } from './autodraft.js';
 
 const COOKIE = 'selb_admin';
 const SESSION_DAYS = 30;
@@ -354,14 +354,6 @@ async function api(req, env, url) {
     const stmts = [env.DB.prepare('DELETE FROM posts'), ...posts.map(x => upsertStmt(env, x))];
     await env.DB.batch(stmts);
     return json({ ok: true, count: posts.length });
-  }
-
-  // 글감 → AI 초안 (관리자가 글감을 초안으로 옮길 때). 1~3분 걸린다
-  const wm = p.match(/^posts\/([A-Za-z0-9_-]{1,64})\/write$/);
-  if (wm && m === 'POST') {
-    const b = await req.json().catch(() => ({}));
-    const r = await writeFromIdea(env, wm[1], typeof b.catLabel === 'string' ? b.catLabel.slice(0, 20) : '');
-    return json(r, r.ok ? 200 : 400);
   }
 
   const pm = p.match(/^posts\/([A-Za-z0-9_-]{1,64})$/);

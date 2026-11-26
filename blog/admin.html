@@ -75,11 +75,6 @@
     .box-seg small { opacity: .75; margin-left: 2px; }
     .col-head .empty-trash { margin-left: auto; border: 0; background: none; font: inherit; font-size: 12px; color: #C0392B; cursor: pointer; padding: 4px 6px; border-radius: 6px; white-space: nowrap; }
     .col-head .empty-trash:hover { background: #fff; }
-    .kcard .k-ai { margin-top: 8px; font-size: 12px; font-weight: 600; color: #2F46D6; background: #EEF1FF; border-radius: 6px; padding: 5px 8px; }
-    .kcard .k-ai.err { color: #B3261E; background: #FDEEEE; }
-    .kcard.ai-writing { opacity: .8; cursor: progress; }
-    .kcard.ai-writing .k-ai { animation: aiPulse 1.6s ease-in-out infinite; }
-    @keyframes aiPulse { 50% { opacity: .55; } }
     .kcard .k-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .kcard .k-acts span { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: var(--bg-2); border: 1px solid var(--line); color: var(--ink-2); }
     .kcard .k-acts span:hover { border-color: var(--brand); color: var(--brand); }
@@ -709,16 +704,11 @@
     function cardHTML(p) {
       const memo = (p.memo || '').split('\n').find(l => l.trim()) || '';
       const hasWarn = /⚠|\[ *\]/.test((p.memo || '') + (p.body || ''));
-      const aiw = aiState(p);
-      const acts = aiw === 'writing'
-        ? '<div class="k-ai">✍ AI가 글감대로 초안을 쓰는 중… (1~3분)</div>'
-        : aiw === 'failed'
-        ? `<div class="k-ai err">AI 초안을 쓰지 못했어요${p.writeError ? ': ' + esc(p.writeError) : ''}</div><div class="k-acts"><span data-act="aiwrite">AI로 다시 쓰기</span></div>`
-        : p.status === 'hold'
+      const acts = p.status === 'hold'
         ? `<div class="k-acts"><span data-act="idea">글감으로</span><span data-act="draft">초안으로</span><span data-act="trash" class="danger">삭제</span></div>`
         : p.status === 'trash'
         ? `<div class="k-acts"><span data-act="restore">복원 (${esc(statusLabel(p.prevStatus || 'idea'))})</span><span data-act="purge" class="danger">영구 삭제</span></div>` : '';
-      return `<button class="kcard ${draft && draft.id === p.id ? 'on' : ''} ${p.status === 'trash' ? 'in-trash' : ''}${aiw === 'writing' ? ' ai-writing' : ''}" draggable="true" data-id="${p.id}">
+      return `<button class="kcard ${draft && draft.id === p.id ? 'on' : ''} ${p.status === 'trash' ? 'in-trash' : ''}" draggable="true" data-id="${p.id}">
         <div class="k-main">
           <div class="k-meta"><span class="cat ${esc(p.category)}">${esc(catLabel(p.category))}</span>${p.status !== 'trash' ? `<span class="feat-tg ${p.featured ? 'on' : ''}" data-feat="${p.id}" title="${p.featured ? '추천글에서 빼기' : '추천글로 넣기'}">${p.featured ? '★' : '☆'}</span>` : ''}${hasWarn ? '<span class="warn" title="확인할 곳이 있어요">⚠</span>' : ''}<span title="${postDayLabel(p)}일">${postDayLabel(p)} ${fmtDate(postDay(p))}</span>${p.status === 'published' ? `<span class="views" title="전체 조회 ${fmtN(vw(p.id).total)} · 최근 7일 ${fmtN(vw(p.id).d7)}">👁 ${fmtN(vw(p.id).total)}${vw(p.id).d7 ? ` <small>+${fmtN(vw(p.id).d7)}</small>` : ''}</span>` : ''}</div>
           <div class="k-title">${esc(p.title || '(제목 없음)')}</div>
@@ -812,45 +802,6 @@
       if (had && rest.join() === ids.join()) return;
       saveFeatured(rest).then(ok => ok && toast(had ? '추천글 순서를 바꿨어요' : `추천글 ${rest.indexOf(id) + 1}번으로 넣었어요`));
     }
-    /* ---------- 글감 → AI 초안 ----------
-       글감을 초안으로 옮기면 물어보고, 서버(/api/posts/:id/write)가 글감대로 초안을 써서 같은 글에 넣는다.
-       원래 글감은 메모 아래와 ideaBackup에 남는다. 쓰는 동안 카드는 '쓰는 중'으로 잠긴다 */
-    const AI_STALE_MS = 10 * 60e3;   // 이보다 오래된 '쓰는 중'은 중단된 것으로 본다
-    function aiState(p) {
-      if (p.writing) return Date.now() - p.writing < AI_STALE_MS ? 'writing' : 'failed';
-      return p.writeError && p.status === 'draft' ? 'failed' : '';
-    }
-    function offerAiWrite(id, fromEditor) {
-      const p = posts.find(o => o.id === id); if (!p || !ONLINE) return;
-      const has = (p.body || '').replace(/<[^>]*>/g, '').trim().length > 0;
-      if (!confirm(`"${p.title}"
-
-글감대로 AI가 초안을 써 드릴까요? (1~3분)
-${has ? '지금 적혀 있는 내용은 재료로 쓰이고, 원래 글감은 메모 아래에 남아요.\n' : ''}
-확인: AI로 초안 쓰기 / 취소: 그냥 초안으로만 옮기기`)) return;
-      if (fromEditor && draft && draft.id === id) closeEditor();
-      aiWrite(id);
-    }
-    async function aiWrite(id) {
-      const i0 = posts.findIndex(o => o.id === id); if (i0 < 0) return;
-      const p0 = posts[i0];
-      posts[i0] = Object.assign(clone(p0), { writing: Date.now() }); delete posts[i0].writeError;
-      renderMain();
-      toast('AI가 초안을 쓰기 시작했어요. 다른 작업을 해도 돼요');
-      let r;
-      try {
-        const res = await fetch('/api/posts/' + id + '/write', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ catLabel: catLabel(p0.category) }) });
-        r = await res.json().catch(() => ({ ok: false, error: '오류 ' + res.status }));
-        if (res.status === 401) showLogin('로그인이 만료되었어요. 다시 로그인하세요.');
-      } catch (e) { r = { ok: false, error: '연결이 끊겼어요. 잠시 뒤 새로고침해서 확인해 주세요' }; }
-      const i = posts.findIndex(o => o.id === id); if (i < 0) return;
-      if (r.post) posts[i] = migrate([r.post])[0];
-      else { posts[i] = clone(posts[i]); delete posts[i].writing; posts[i].writeError = r.error || '알 수 없는 오류'; }
-      renderMain();
-      if (r.ok) toast('AI 초안을 썼어요: ' + posts[i].title);
-      else alert('AI 초안을 쓰지 못했어요.\n' + (r.error || ''));
-    }
-
     /* ---------- 끌어서 순서 바꾸기 (마우스·터치 공용) ----------
        칸(slot)마다 카드가 하나씩 든 줄에서 카드를 끌면 다른 카드가 자리를 비켜 주고, 놓으면 done(새 id 순서).
        마우스는 조금 움직이면 시작, 터치는 0.3초 꾹 누르면 시작 (그냥 밀면 화면 넘기기) */
@@ -1587,11 +1538,9 @@ ${has ? '지금 적혀 있는 내용은 재료로 쓰이고, 원래 글감은 �
       if (!p || p.status === status) return;
       if (!confirmStatus(p, status, opts)) { renderMain(); return; }
       const next = clone(p);
-      const fromIdea = p.status === 'idea' && status === 'draft';
       applyStatus(next, status, opts);
       normalize(next);
       if (await storePost(next)) {
-        if (fromIdea) setTimeout(() => offerAiWrite(id), 0);
         if (draft && draft.id === id) {
           STATUS_KEYS.forEach(k => { if (k in next) draft[k] = next[k]; else delete draft[k]; });
           Object.assign(draft, { slug: next.slug, slugAuto: next.slugAuto }); dirty = false; refreshStatusUI();
@@ -1617,7 +1566,6 @@ ${has ? '지금 적혀 있는 내용은 재료로 쓰이고, 원래 글감은 �
     function openPost(id) {
       const p = posts.find(o => o.id === id);
       if (!p) return;
-      if (aiState(p) === 'writing') { toast('AI가 초안을 쓰는 중이에요. 다 쓰면 열 수 있어요'); return; }
       draft = clone(p);
       dirty = false; editVer = 0;
       $('drawer').hidden = false; $('backdrop').hidden = false;
@@ -1933,8 +1881,7 @@ ${has ? '지금 적혀 있는 내용은 재료로 쓰이고, 원래 글감은 �
       const act = e.target.closest('[data-act]');
       if (act) {
         const id = act.closest('[data-id]').dataset.id, p = posts.find(o => o.id === id), a = act.dataset.act;
-        if (a === 'aiwrite') aiWrite(id);
-        else if (a === 'restore') changeStatus(id, p.prevStatus || 'idea', { restore: true });
+        if (a === 'restore') changeStatus(id, p.prevStatus || 'idea', { restore: true });
         else if (a === 'purge') { if (confirm(`"${p.title || '(제목 없음)'}" 글을 영구 삭제할까요?\n되돌릴 수 없습니다.`)) purgePosts([id]).then(ok => ok && toast('영구 삭제했어요')); }
         else changeStatus(id, a);
         return;
@@ -2035,10 +1982,7 @@ ${has ? '지금 적혀 있는 내용은 재료로 쓰이고, 원래 글감은 �
         const before = {}; STATUS_KEYS.forEach(k => { if (k in draft) before[k] = draft[k]; });
         applyStatus(draft, st);
         dirty = true; editVer++;
-        if (await save({ silent: true })) {
-          refreshStatusUI(); toast(`'${statusLabel(st)}'(으)로 바꿨어요`);
-          if (before.status === 'idea' && st === 'draft') { const wid = draft.id; setTimeout(() => offerAiWrite(wid, true), 0); }
-        }
+        if (await save({ silent: true })) { refreshStatusUI(); toast(`'${statusLabel(st)}'(으)로 바꿨어요`); }
         else { STATUS_KEYS.forEach(k => delete draft[k]); Object.assign(draft, before); refreshStatusUI(); }
       }
       else if (t.id === 'deleteBtn') {
