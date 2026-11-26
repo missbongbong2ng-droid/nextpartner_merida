@@ -31,6 +31,9 @@ const SITES = {
       { id: 'news', label: '소식', desc: 'SelB 기능 소개, 업데이트, 서비스 공지와 안내' },
       { id: 'brand', label: '브랜드', desc: '나를 알리는 셀프 브랜딩 팁과 고객 이야기' },
       { id: 'event', label: '이벤트', desc: '진행 중인 이벤트와 혜택 소식' },
+      // 이용 방법: 사용법 영상 게시판. 관리자 '영상' 탭에서 올리고 순서를 정한다 (videoOrder 순)
+      // video: 목록을 영상 카드로, 누르면 그 자리에서 재생 / 발행된 영상이 없으면 메뉴에 안 보임
+      { id: 'howto', label: '이용 방법', desc: '영상으로 보는 SelB 사용법', layout: 'video', feed: false },
     ],
   },
   moriahai: {
@@ -238,6 +241,98 @@ function sketchCard(p) {
     </div>
   </a>`;
 }
+/* ---------- 영상(이용 방법) ---------- */
+// 영상 주소: 올린 파일(/img/…mp4) 또는 유튜브 주소
+function ytId(u) {
+  const m = String(u || '').match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+  return m ? m[1] : '';
+}
+function fmtDur(sec) {
+  sec = Math.round(sec || 0); if (!sec) return '';
+  return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+}
+const vOrder = p => (typeof p.videoOrder === 'number' ? p.videoOrder : 1e9);
+// 정한 순서대로, 순서가 없으면 나중에 올린 것이 뒤로
+function byVideoOrder(a, b) { return vOrder(a) - vOrder(b) || (a.createdAt || 0) - (b.createdAt || 0); }
+function videoPosts(cat) { return publishedPosts().filter(p => p.category === cat && p.video).sort(byVideoOrder); }
+function hasVideos(cat) { try { return videoPosts(cat).length > 0; } catch (e) { return false; } }
+function videoThumb(p) {
+  return p.thumbnail || (ytId(p.video) ? `https://i.ytimg.com/vi/${ytId(p.video)}/hqdefault.jpg` : '');
+}
+function videoCard(p, i) {
+  const th = videoThumb(p);
+  return `<a class="vd-card" href="${postUrl(p)}" data-v="${esc(p.slug)}">
+    <div class="vd-img">${th ? `<img src="${esc(th)}" alt="" loading="lazy">` : ''}
+      <span class="vd-play" aria-hidden="true"></span>
+      ${p.duration ? `<span class="vd-dur">${fmtDur(p.duration)}</span>` : ''}</div>
+    <div class="vd-body">
+      ${i != null ? `<span class="vd-no">${String(i + 1).padStart(2, '0')}</span>` : ''}
+      <h3>${esc(p.title)}</h3>
+      ${p.summary ? `<p>${esc(p.summary)}</p>` : ''}
+    </div>
+  </a>`;
+}
+// 영상 재생 요소 (유튜브는 iframe, 올린 파일은 video)
+function videoPlayerHTML(p, autoplay) {
+  const id = ytId(p.video);
+  if (id) return `<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1${autoplay ? '&autoplay=1' : ''}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(p.title)}"></iframe>`;
+  return `<video src="${esc(p.video)}" controls playsinline preload="metadata"${autoplay ? ' autoplay' : ''}${p.thumbnail ? ` poster="${esc(p.thumbnail)}"` : ''}></video>`;
+}
+// 조회수 기록 (같은 브라우저에서 같은 글은 하루 1번, 관리자·로봇은 서버에서 제외)
+function countView(p) {
+  if (!window.BLOG_ONLINE || p.status !== 'published' || window.BLOG_ADMIN) return;
+  const key = 'pv_' + p.id + '_' + new Date().toISOString().slice(0, 10);
+  let seen = false;
+  try { seen = !!localStorage.getItem(key); localStorage.setItem(key, '1'); } catch (e) {}
+  if (seen) return;
+  const data = JSON.stringify({ id: p.id });
+  if (!(navigator.sendBeacon && navigator.sendBeacon('/api/view', data))) fetch('/api/view', { method: 'POST', body: data, keepalive: true }).catch(() => {});
+}
+/* 영상 크게 보기 창: 목록에서 누르면 페이지 이동 없이 바로 재생, 이전·다음 영상으로 넘기기 */
+function setupVideoModal(list, root) {
+  if (!list.length) return;
+  const box = document.createElement('div');
+  box.className = 'vd-modal'; box.hidden = true;
+  box.innerHTML = `<div class="vd-dialog" role="dialog" aria-modal="true">
+    <button class="vd-x" aria-label="닫기">×</button>
+    <div class="vd-player"></div>
+    <div class="vd-info"><div class="vd-txt"><span class="vd-no"></span><h2></h2><p></p></div>
+      <div class="vd-nav"><button class="btn btn-sm vd-prev">‹ 이전</button><a class="btn btn-sm vd-more">자세히 보기</a><button class="btn btn-sm btn-primary vd-next">다음 영상 ›</button></div></div>
+  </div>`;
+  document.body.appendChild(box);
+  const $q = s => box.querySelector(s);
+  let i = 0;
+  const setUrl = slug => { try { const u = new URL(location.href); slug ? u.searchParams.set('v', slug) : u.searchParams.delete('v'); history.replaceState(null, '', u); } catch (e) {} };
+  function show(n) {
+    i = (n + list.length) % list.length;
+    const p = list[i];
+    $q('.vd-player').innerHTML = videoPlayerHTML(p, true);
+    $q('.vd-no').textContent = (i + 1) + ' / ' + list.length;
+    $q('h2').textContent = p.title; $q('p').textContent = p.summary || '';
+    $q('.vd-more').href = postUrl(p);
+    $q('.vd-more').hidden = !(p.body || '').replace(/<[^>]*>/g, '').trim();
+    $q('.vd-prev').hidden = $q('.vd-next').hidden = list.length < 2;
+    $q('.vd-next').classList.remove('pulse');
+    const v = $q('video'); if (v) v.addEventListener('ended', () => $q('.vd-next').classList.add('pulse'));
+    setUrl(p.slug); countView(p);
+  }
+  const open = n => { show(n); box.hidden = false; document.body.style.overflow = 'hidden'; };
+  const close = () => { box.hidden = true; document.body.style.overflow = ''; $q('.vd-player').innerHTML = ''; setUrl(''); };
+  root.addEventListener('click', e => {
+    const a = e.target.closest('[data-v]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const n = list.findIndex(p => p.slug === a.dataset.v); if (n < 0) return;
+    e.preventDefault(); open(n);
+  });
+  $q('.vd-x').onclick = close;
+  $q('.vd-prev').onclick = () => show(i - 1);
+  $q('.vd-next').onclick = () => show(i + 1);
+  box.addEventListener('click', e => { if (e.target === box) close(); });
+  document.addEventListener('keydown', e => { if (!box.hidden && e.key === 'Escape') close(); });
+  // 공유받은 주소(?v=영상주소)로 들어오면 바로 연다
+  const v0 = new URLSearchParams(location.search).get('v');
+  const n0 = v0 ? list.findIndex(p => p.slug === v0) : -1;
+  if (n0 >= 0) open(n0);
+}
 function readMinutes(body) {
   const len = (body || '').replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/gi, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\s+/g, '').length;
@@ -322,7 +417,7 @@ function renderHeader(activeCat, activePage) {
         ${ex ? `<a href="${ex.href}"${linkAttrs(ex)} class="${ex.page && activePage === ex.page ? 'active' : ''}">${ex.label}</a>
         <span class="nav-sep"></span>` : ''}
         <a href="index.html" class="${activePage === 'home' && !activeCat ? 'active' : ''}">전체 글</a>
-        ${CATEGORIES.map(c => `<a href="index.html?cat=${c.id}" class="${c.id === activeCat ? 'active' : ''}">${c.label}</a>`
+        ${CATEGORIES.filter(c => c.layout !== 'video' || c.id === activeCat || hasVideos(c.id)).map(c => `<a href="index.html?cat=${c.id}" class="${c.id === activeCat ? 'active' : ''}">${c.label}</a>`
           + (SITE.navLinks || []).filter(l => l.after === c.id).map(l => `<a href="${l.href}"${linkAttrs(l)}>${l.label}</a>`).join('')).join('')}
       </nav>
       <a class="btn btn-primary header-cta" href="${esc(SITE.ctaUrl)}" target="_blank" rel="noopener">${esc(SITE.ctaText)}</a>

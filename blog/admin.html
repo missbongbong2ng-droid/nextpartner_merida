@@ -126,6 +126,73 @@
     .ed-views { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
     /* 설문 결과 */
     body.view-wide .toolbar { display: none; }
+    /* 끌어서 순서 바꾸기 */
+    .fcard, .vcard { touch-action: pan-x pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+    .sort-ghost { position: fixed; z-index: 9999; pointer-events: none; margin: 0; opacity: .92; transform: rotate(1.5deg) scale(1.03); box-shadow: 0 14px 34px rgba(20, 30, 70, .28); cursor: grabbing; }
+    .sort-hole { opacity: .25; }
+    body.sorting, body.sorting * { cursor: grabbing !important; user-select: none; }
+    .board-wrap > .table-wrap { flex: 1; min-height: 0; height: auto; }
+    /* 영상 게시판 */
+    .vid-wrap { height: 100%; overflow: auto; max-width: 1180px; margin: 0 auto; padding-bottom: 40px; }
+    .vid-up { background: #fff; border: 2px dashed #C9D2F2; border-radius: 16px; padding: 22px 24px; transition: .15s; }
+    .vid-up.over { border-color: var(--brand, #2F46D6); background: #F2F5FF; }
+    .vu-main { display: flex; align-items: center; gap: 16px; }
+    .vu-main > div:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .vu-main b { font-size: 17px; }
+    .vu-main span { font-size: 13px; color: var(--muted); }
+    .vu-ic { width: 52px; height: 52px; border-radius: 14px; background: #EDF1FF; color: #2F46D6; display: grid; place-items: center; font-size: 20px; flex: none; }
+    .vu-yt { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .vu-yt span { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .vu-yt input { flex: 1; min-width: 0; height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 14px; }
+    .vid-jobs { margin-top: 12px; display: grid; gap: 8px; }
+    .vjob { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 13px; }
+    .vjob .n { flex: 0 1 260px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .vjob .bar { flex: 1; height: 6px; border-radius: 3px; background: #EEF0F6; overflow: hidden; }
+    .vjob .bar i { display: block; height: 100%; background: #2F46D6; transition: width .3s; }
+    .vjob .m { flex: 0 0 auto; color: var(--muted); }
+    .vjob.err { border-color: #F2C2C2; background: #FFF6F6; }
+    .vjob.err .bar { display: none; }
+    .vjob.err .m { color: #C33; flex: 1; }
+    .vid-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 24px 2px 12px; }
+    .vid-head h2 { margin: 0; font-size: 18px; }
+    .vid-head h2 small { font-size: 13px; color: var(--muted); font-weight: 600; margin-left: 4px; }
+    .vid-head h2 { flex: 1; }
+    .vid-head .hint { flex: 1 1 100%; order: 3; font-size: 12px; color: var(--muted); }
+    .vid-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .vslot { min-width: 0; }
+    .vcard { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .vcard.off { border-style: dashed; }
+    .v-thumb { position: relative; aspect-ratio: 16 / 9; background: #121A3D; cursor: grab; }
+    .v-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+    .vcard.off .v-thumb img { opacity: .55; }
+    .v-noimg { position: absolute; inset: 0; display: grid; place-items: center; color: #8C96C8; font-size: 13px; }
+    .v-thumb .no { position: absolute; left: 10px; top: 8px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: #fff; color: #2F46D6; font-size: 13px; font-weight: 800; display: grid; place-items: center; }
+    .v-dur { position: absolute; right: 8px; bottom: 8px; padding: 1px 7px; border-radius: 5px; background: rgba(0,0,0,.7); color: #fff; font-size: 12px; }
+    .v-off { position: absolute; left: 10px; bottom: 8px; padding: 2px 8px; border-radius: 5px; background: #FFE58A; color: #6B5300; font-size: 12px; font-weight: 700; }
+    .v-grip { position: absolute; right: 8px; top: 6px; color: rgba(255,255,255,.85); font-size: 18px; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+    .v-body { padding: 10px 12px 12px; display: grid; gap: 6px; }
+    .v-title, .v-sum { width: 100%; border: 1px solid transparent; border-radius: 6px; padding: 5px 6px; font: inherit; background: transparent; resize: none; }
+    .v-title { font-size: 15px; font-weight: 700; }
+    .v-sum { font-size: 13px; color: #555; line-height: 1.5; }
+    .v-title:hover, .v-sum:hover { border-color: var(--line); }
+    .v-title:focus, .v-sum:focus { border-color: #9AA8EA; background: #fff; outline: none; }
+    .v-acts { display: flex; gap: 5px; }
+    .v-acts .btn { padding: 0 9px; white-space: nowrap; }
+    .v-acts .v-del { margin-left: auto; color: #C33; }
+    .vcover { position: fixed; inset: 0; z-index: 2000; background: rgba(10, 14, 30, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .vc-dlg { background: #fff; border-radius: 16px; padding: 18px 20px; width: min(720px, 100%); max-height: 100%; overflow: auto; }
+    .vc-dlg h3 { margin: 0 0 12px; font-size: 16px; }
+    .vc-dlg video { width: 100%; max-height: 60vh; background: #000; border-radius: 8px; display: block; }
+    .vc-dlg .d { font-size: 13px; color: var(--muted); }
+    .vc-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+    @media (max-width: 760px) {
+      .vid-wrap { padding: 0 12px 40px; }
+      .vu-main { flex-wrap: wrap; }
+      .vu-main .btn { width: 100%; }
+      .vu-yt { flex-wrap: wrap; } .vu-yt span { width: 100%; }
+      .vjob { flex-wrap: wrap; } .vjob .n { flex-basis: 100%; }
+      .vid-list { grid-template-columns: 1fr; }
+    }
     body.view-wide .main { padding-top: 16px; }
     /* 설정 */
     .st-wrap { height: 100%; overflow-y: auto; }
@@ -374,6 +441,7 @@
     <div class="seg" id="viewSeg">
       <button data-view="board">보드</button>
       <button data-view="list">목록</button>
+      <button data-view="video" id="videoTab">영상</button>
       <button data-view="survey">설문</button>
       <button data-view="settings">설정</button>
     </div>
@@ -685,7 +753,7 @@
         const p = list[i];
         if (!p) return `<div class="fslot" data-fslot="${i}"><span class="no">${i + 1}</span>${i === list.length ? '여기로 끌어 놓기' : ''}</div>`;
         const img = p.thumbnail ? ` has-img" style="background-image:url('${esc(p.thumbnail)}')` : '';
-        return `<div class="fslot" data-fslot="${i}"><div class="fcard${img}" draggable="true" data-fid="${p.id}" title="${esc(p.title || '')}">
+        return `<div class="fslot" data-fslot="${i}"><div class="fcard${img}" data-fid="${p.id}" title="${esc(p.title || '')}">
           <span class="no">${i + 1}</span>${p.status !== 'published' ? '<span class="warn-pub" title="발행 전이라 블로그에는 아직 안 보여요">발행 전</span>' : ''}
           <span class="t">${esc(p.title || '(제목 없음)')}</span>
           <button type="button" class="x" data-unfeat="${p.id}" title="추천글에서 빼기">×</button>
@@ -693,7 +761,7 @@
       }).join('');
       return `<section class="feat-bar" data-featbar>
         <div class="feat-head"><h2>★ 추천글</h2><span class="n">${list.length} / ${FEAT_MAX}</span>
-          <span class="hint">블로그 첫 화면에 이 순서로 보여요 · 카드를 칸에 끌어 놓거나 ☆로 넣고, 칸끼리 끌어 순서를 바꿔요${pubN < 5 ? ' · 발행 글이 5개보다 적으면 나머지는 최신 글로 채워져요' : ''}</span></div>
+          <span class="hint">블로그 첫 화면에 이 순서로 보여요 · 보드 카드를 칸에 끌어 놓거나 ☆로 넣고, 추천글 카드를 끌어 순서를 바꿔요(휴대폰은 꾹 눌러서 끌기)${pubN < 5 ? ' · 발행 글이 5개보다 적으면 나머지는 최신 글로 채워져요' : ''}</span></div>
         <div class="feat-slots">${slots}</div>
       </section>`;
     }
@@ -734,6 +802,308 @@
       if (had && rest.join() === ids.join()) return;
       saveFeatured(rest).then(ok => ok && toast(had ? '추천글 순서를 바꿨어요' : `추천글 ${rest.indexOf(id) + 1}번으로 넣었어요`));
     }
+    /* ---------- 끌어서 순서 바꾸기 (마우스·터치 공용) ----------
+       칸(slot)마다 카드가 하나씩 든 줄에서 카드를 끌면 다른 카드가 자리를 비켜 주고, 놓으면 done(새 id 순서).
+       마우스는 조금 움직이면 시작, 터치는 0.3초 꾹 누르면 시작 (그냥 밀면 화면 넘기기) */
+    const SORTS = [
+      { item: '.fcard', slot: '.fslot', list: '.feat-slots', id: el => el.dataset.fid, done: ids => saveFeatured(ids).then(ok => ok && toast('추천글 순서를 바꿨어요')) },
+      { item: '.vcard', slot: '.vslot', list: '.vid-list', id: el => el.dataset.vid, done: ids => saveVideoOrder(ids) },
+    ];
+    let sortJust = 0;
+    (function () {
+      let st = null;
+      const end = () => {
+        if (!st) return;
+        clearTimeout(st.timer);
+        const s = st; st = null;
+        if (!s.on) return;
+        s.ghost.remove(); s.item.classList.remove('sort-hole'); document.body.classList.remove('sorting');
+        sortJust = Date.now();
+        if (s.to !== s.from) s.cfg.done(s.order.map(s.cfg.id));
+      };
+      function begin() {
+        if (!st || st.on) return;
+        const { item, cfg } = st;
+        st.on = true;
+        st.slots = [...st.listEl.querySelectorAll(cfg.slot)];
+        st.order = st.slots.map(x => x.querySelector(cfg.item)).filter(Boolean);
+        st.from = st.to = st.order.indexOf(item);
+        const r = item.getBoundingClientRect();
+        st.dx = st.x - r.left; st.dy = st.y - r.top;
+        const g = item.cloneNode(true); g.classList.add('sort-ghost');
+        Object.assign(g.style, { width: r.width + 'px', height: r.height + 'px', left: r.left + 'px', top: r.top + 'px' });
+        document.body.appendChild(g); st.ghost = g;
+        item.classList.add('sort-hole'); document.body.classList.add('sorting');
+        if (st.touch && navigator.vibrate) navigator.vibrate(12);
+      }
+      function move(x, y) {
+        st.ghost.style.left = (x - st.dx) + 'px'; st.ghost.style.top = (y - st.dy) + 'px';
+        // 가장자리에 가까우면 줄(가로)이나 화면(세로)을 넘긴다
+        const L = st.listEl, lr = L.getBoundingClientRect();
+        if (L.scrollWidth > L.clientWidth) { if (x < lr.left + 40) L.scrollLeft -= 12; else if (x > lr.right - 40) L.scrollLeft += 12; }
+        const sc = L.closest('.vid-wrap');
+        if (sc) { const sr = sc.getBoundingClientRect(); if (y < sr.top + 50) sc.scrollTop -= 14; else if (y > sr.bottom - 50) sc.scrollTop += 14; }
+        // 손가락 아래(없으면 가장 가까운) 칸
+        let best = -1, bd = Infinity;
+        st.slots.forEach((el, i) => {
+          const r = el.getBoundingClientRect();
+          const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+          if (d < bd) { bd = d; best = i; }
+        });
+        const to = Math.min(best, st.order.length - 1);
+        if (to < 0 || to === st.to) return;
+        const arr = st.order.filter(el => el !== st.item); arr.splice(to, 0, st.item);
+        arr.forEach((el, i) => { st.slots[i].appendChild(el); const n = el.querySelector('.no'); if (n) n.textContent = i + 1; });
+        st.order = arr; st.to = to;
+        const gn = st.ghost.querySelector('.no'); if (gn) gn.textContent = to + 1;
+      }
+      $('main').addEventListener('pointerdown', e => {
+        if (st || e.button !== 0 || e.target.closest('button, input, textarea, select, a, video, [data-nosort]')) return;
+        for (const cfg of SORTS) {
+          const item = e.target.closest(cfg.item);
+          if (!item) continue;
+          st = { cfg, item, listEl: item.closest(cfg.list), x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse', on: false };
+          if (st.touch) st.timer = setTimeout(begin, 300);
+          return;
+        }
+      });
+      document.addEventListener('pointermove', e => {
+        if (!st) return;
+        const far = Math.hypot(e.clientX - st.x, e.clientY - st.y);
+        if (!st.on) {
+          if (st.touch) { if (far > 8) { clearTimeout(st.timer); st = null; } return; }   // 꾹 누르기 전에 밀면 화면 넘기기
+          if (far < 5) return;
+          begin();
+        }
+        e.preventDefault(); move(e.clientX, e.clientY);
+      });
+      document.addEventListener('pointerup', end);
+      document.addEventListener('pointercancel', end);
+      document.addEventListener('touchmove', e => { if (st && st.on) e.preventDefault(); }, { passive: false });
+      document.addEventListener('contextmenu', e => { if (st) e.preventDefault(); });
+      // 끌어 놓은 직후의 클릭(카드 열기)은 무시
+      $('main').addEventListener('click', e => { if (Date.now() - sortJust < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+    })();
+
+    /* ---------- 영상 게시판 (SelB '이용 방법') ----------
+       파일을 끌어 놓으면: 길이·표지(1초 장면)를 브라우저에서 뽑고 → 표지·영상을 올린 뒤 → '공개 전' 글로 만든다.
+       유튜브 주소도 붙여 넣을 수 있다. 블로그에는 이 화면의 순서(videoOrder)대로 보인다 */
+    const videoCatOf = site => (SITES[site].categories.find(c => c.layout === 'video') || {}).id || '';
+    const VJOBS = [];   // 올리는 중인 파일 { key, name, pct, msg, err }
+    function videoList() {
+      const cat = videoCatOf(siteFilter);
+      return posts.filter(p => siteOf(p) === siteFilter && p.category === cat && p.status !== 'trash').sort(byVideoOrder);
+    }
+    function renderVideos() {
+      const cat = videoCatOf(siteFilter), list = videoList();
+      const pubN = list.filter(p => p.status === 'published').length;
+      const card = (p, i) => {
+        const th = videoThumb(p), pub = p.status === 'published';
+        return `<div class="vslot"><div class="vcard ${pub ? '' : 'off'}" data-vid="${p.id}">
+          <div class="v-thumb" title="끌어서 순서 바꾸기">${th ? `<img src="${esc(th)}" alt="" draggable="false">` : '<span class="v-noimg">표지 없음</span>'}
+            <span class="no">${i + 1}</span>${p.duration ? `<span class="v-dur">${fmtDur(p.duration)}</span>` : ''}
+            ${pub ? '' : '<span class="v-off">공개 전</span>'}<span class="v-grip" aria-hidden="true">⠿</span></div>
+          <div class="v-body">
+            <input class="v-title" data-vk="title" value="${esc(p.title)}" placeholder="영상 제목 (예: 3분 만에 AI 명함 만들기)">
+            <textarea class="v-sum" data-vk="summary" rows="2" placeholder="한 줄 설명 (목록에 보여요)">${esc(p.summary || '')}</textarea>
+            <div class="v-acts">
+              ${pub ? '<button class="btn btn-sm" data-vact="hide">숨기기</button>' : '<button class="btn btn-sm btn-primary" data-vact="pub">공개하기</button>'}
+              <button class="btn btn-sm" data-vact="cover">표지 바꾸기</button>
+              <button class="btn btn-sm" data-vact="edit" title="본문(설명 글)까지 쓰기">자세히</button>
+              <button class="btn btn-sm v-del" data-vact="del">삭제</button>
+            </div>
+          </div>
+        </div></div>`;
+      };
+      $('main').innerHTML = `<div class="vid-wrap">
+        <section class="vid-up" id="vidDrop">
+          <div class="vu-main">
+            <div class="vu-ic">▶</div>
+            <div><b>영상 파일을 여기에 끌어 놓으세요</b><span>MP4 · MOV · WEBM, 한 개 95MB까지 · 여러 개를 한 번에 올려도 돼요</span></div>
+            <button class="btn btn-primary" id="vidPick">파일 고르기</button>
+          </div>
+          <form class="vu-yt" id="vidYt"><span>또는 유튜브 주소</span><input id="vidYtUrl" placeholder="https://youtu.be/…" autocomplete="off"><button class="btn" type="submit">추가</button></form>
+          <input type="file" id="vidFile" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" multiple hidden>
+        </section>
+        ${VJOBS.length ? `<div class="vid-jobs">${VJOBS.map(j => `<div class="vjob ${j.err ? 'err' : ''}" data-job="${j.key}"><span class="n">${esc(j.name)}</span><span class="bar"><i style="width:${j.pct}%"></i></span><span class="m">${esc(j.msg)}</span>${j.err ? `<button class="btn btn-sm" data-vjob-x="${j.key}">닫기</button>` : ''}</div>`).join('')}</div>` : ''}
+        <div class="vid-head"><h2>${esc(catLabel(cat))} 영상 <small>${list.length}개 · 공개 ${pubN}개</small></h2>
+          <span class="hint">블로그에 이 순서로 보여요 · 카드를 끌어 순서를 바꿔요(휴대폰은 표지를 꾹 눌러서) · 제목·설명은 고치면 바로 저장돼요</span>
+          <a class="btn btn-sm" href="${curSite().base}?cat=${cat}" target="_blank">블로그에서 보기</a></div>
+        <div class="vid-list">${list.map(card).join('') || '<div class="col-empty">아직 영상이 없어요. 위에 영상 파일을 끌어 놓아 보세요.</div>'}</div>
+      </div>`;
+    }
+    // 영상 파일에서 길이와 표지(1초쯤 장면, JPG)를 뽑는다. 브라우저가 못 여는 형식이면 표지 없이
+    function probeVideo(src, at) {
+      return new Promise(resolve => {
+        const v = document.createElement('video');
+        let done = false;
+        const fin = r => { if (done) return; done = true; v.removeAttribute('src'); v.load(); resolve(r); };
+        v.muted = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
+        v.onloadedmetadata = () => { v.currentTime = at != null ? at : Math.min(1, (v.duration || 2) / 3); };
+        v.onseeked = () => {
+          const w = Math.min(1280, v.videoWidth || 1280), h = Math.round(w * (v.videoHeight || 720) / (v.videoWidth || 1280));
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          try { c.getContext('2d').drawImage(v, 0, 0, w, h); c.toBlob(b => fin({ duration: v.duration, blob: b }), 'image/jpeg', 0.82); }
+          catch (e) { fin({ duration: v.duration, blob: null }); }
+        };
+        v.onerror = () => fin({ duration: 0, blob: null });
+        setTimeout(() => fin({ duration: v.duration || 0, blob: null }), 15000);
+        v.src = src;
+      });
+    }
+    // 진행률이 보이는 올리기 (fetch는 올리는 진행률을 알 수 없어 XHR)
+    function uploadWithProgress(file, type, onPct) {
+      return new Promise((resolve, reject) => {
+        const x = new XMLHttpRequest();
+        x.open('POST', '/api/upload'); x.withCredentials = true;
+        x.setRequestHeader('content-type', type);
+        x.upload.onprogress = e => e.lengthComputable && onPct(e.loaded / e.total);
+        x.onload = () => {
+          let d = {}; try { d = JSON.parse(x.responseText); } catch (e) {}
+          if (x.status === 401) { showLogin('로그인이 만료되었어요. 다시 로그인하세요.'); reject(new Error('로그인이 필요합니다')); }
+          else if (x.status >= 200 && x.status < 300 && d.url) resolve(d.url); else reject(new Error(d.error || '오류 ' + x.status));
+        };
+        x.onerror = () => reject(new Error('네트워크 오류'));
+        x.send(file);
+      });
+    }
+    const titleFromFile = name => name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const nextVideoOrder = () => videoList().reduce((m, p) => Math.max(m, typeof p.videoOrder === 'number' ? p.videoOrder : 0), 0) + 1;
+    async function addVideoPost(fields) {
+      const p = newPost(Object.assign({ category: videoCatOf(siteFilter), status: 'draft', format: 'html', videoOrder: nextVideoOrder(), ctaText: '', ctaUrl: '' }, fields));
+      normalize(p);
+      return (await storePost(p)) ? p : null;
+    }
+    async function uploadVideoFile(file) {
+      const type = file.type || (/\.mov$/i.test(file.name) ? 'video/quicktime' : /\.webm$/i.test(file.name) ? 'video/webm' : 'video/mp4');
+      const job = { key: uid(), name: file.name, pct: 0, msg: '준비 중…' };
+      // 진행률은 그 줄만 고친다 (화면 전체를 다시 그리면 제목 입력 중인 글자가 날아간다)
+      const upd = () => {
+        if (view !== 'video') return;
+        const el = document.querySelector(`.vjob[data-job="${job.key}"]`);
+        if (!el || job.err) return renderMain();
+        el.querySelector('.bar i').style.width = job.pct + '%'; el.querySelector('.m').textContent = job.msg;
+      };
+      const fail = msg => { job.err = true; job.msg = msg; upd(); };
+      if (!/^video\/(mp4|quicktime|webm)$/.test(type)) { VJOBS.push(job); return fail('MP4·MOV·WEBM 영상만 올릴 수 있어요'); }
+      if (file.size > VIDEO_MAX) { VJOBS.push(job); return fail(`${Math.round(file.size / 1048576)}MB라 너무 커요. 95MB 이하로 줄이거나 유튜브에 올린 뒤 주소로 넣어 주세요`); }
+      if (!ONLINE) { VJOBS.push(job); return fail('블로그 서버의 관리자 페이지에서만 올릴 수 있어요'); }
+      VJOBS.push(job); upd();
+      try {
+        job.msg = '표지 장면을 만드는 중…'; upd();
+        const url0 = URL.createObjectURL(file);
+        const meta = await probeVideo(url0);
+        URL.revokeObjectURL(url0);
+        let thumbnail = '';
+        if (meta.blob) thumbnail = (await api('POST', 'upload', meta.blob, 'image/jpeg')).url;
+        let last = 0;
+        const video = await uploadWithProgress(file, type, f => {
+          job.pct = Math.round(f * 100); job.msg = `올리는 중 ${job.pct}% (${Math.round(file.size / 1048576)}MB)`;
+          if (Date.now() - last > 400) { last = Date.now(); upd(); }
+        });
+        const p = await addVideoPost({ title: titleFromFile(file.name), video, thumbnail, duration: Math.round(meta.duration || 0) });
+        if (!p) throw new Error('글을 저장하지 못했어요');
+        VJOBS.splice(VJOBS.indexOf(job), 1);
+        toast(meta.blob ? '영상을 올렸어요. 제목을 다듬고 [공개하기]를 누르세요' : '영상을 올렸어요. 이 형식은 표지를 자동으로 못 만들어서 [표지 바꾸기]로 넣어 주세요');
+        if (view === 'video') renderMain();
+        const t = document.querySelector(`.vcard[data-vid="${p.id}"] .v-title`); if (t) { t.focus(); t.select(); }
+      } catch (e) { fail('올리지 못했어요: ' + e.message); }
+    }
+    async function addYoutube(u) {
+      const id = ytId(u);
+      if (!id) { toast('유튜브 영상 주소가 아니에요'); return; }
+      let title = '';
+      try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)); if (r.ok) title = (await r.json()).title || ''; } catch (e) {}
+      const p = await addVideoPost({ title: title || '유튜브 영상', video: 'https://www.youtube.com/watch?v=' + id, thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` });
+      if (p) { toast('유튜브 영상을 넣었어요. [공개하기]를 누르면 블로그에 보여요'); $('vidYtUrl') && ($('vidYtUrl').value = ''); }
+    }
+    async function saveVideoOrder(ids) {
+      for (let i = 0; i < ids.length; i++) {
+        const p = posts.find(o => o.id === ids[i]);
+        if (!p || p.videoOrder === i + 1) continue;
+        const c = clone(p); c.videoOrder = i + 1;
+        if (!(await persistOne(c))) { renderMain(); return; }
+        posts[posts.indexOf(p)] = c;
+        if (draft && draft.id === c.id) draft.videoOrder = c.videoOrder;
+      }
+      renderMain(); toast('영상 순서를 바꿨어요');
+    }
+    // 제목·설명 바로 저장
+    async function saveVideoField(id, k, v) {
+      const p = posts.find(o => o.id === id); if (!p || (p[k] || '') === v) return;
+      if (k === 'title' && !v.trim()) { toast('제목은 비울 수 없어요'); renderMain(); return; }
+      const c = clone(p); c[k] = v; normalize(c);
+      if (await persistOne(c)) { posts[posts.indexOf(p)] = c; if (draft && draft.id === id) draft[k] = v; toast('저장했어요'); }
+    }
+    // 표지 바꾸기: 영상을 보면서 원하는 장면에서 [이 장면으로], 또는 사진 파일
+    function openCoverPicker(p) {
+      const yt = !!ytId(p.video);
+      const box = document.createElement('div'); box.className = 'vcover';
+      box.innerHTML = `<div class="vc-dlg"><h3>표지 바꾸기 · ${esc(p.title)}</h3>
+        ${yt ? '<p class="d">유튜브 영상은 유튜브 표지를 써요. 다른 표지를 쓰려면 사진을 올려 주세요.</p>' : `<video src="${esc(p.video)}" controls playsinline preload="auto" crossorigin="anonymous"></video><p class="d">영상을 원하는 장면에 멈추고 [이 장면을 표지로]를 누르세요.</p>`}
+        <div class="vc-acts">${yt ? '' : '<button class="btn btn-primary" data-c="frame">이 장면을 표지로</button>'}<button class="btn" data-c="file">사진 파일 올리기</button><span style="flex:1"></span><button class="btn" data-c="x">닫기</button></div>
+        <input type="file" accept="image/*" hidden></div>`;
+      document.body.appendChild(box);
+      const close = () => box.remove();
+      const setCover = async url => {
+        const c = clone(posts.find(o => o.id === p.id)); c.thumbnail = url;
+        if (await persistOne(c)) { posts[posts.findIndex(o => o.id === p.id)] = c; if (draft && draft.id === p.id) draft.thumbnail = url; toast('표지를 바꿨어요'); close(); renderMain(); }
+      };
+      box.addEventListener('click', async e => {
+        const b = e.target.closest('[data-c]'); if (e.target === box) return close(); if (!b) return;
+        if (b.dataset.c === 'x') close();
+        if (b.dataset.c === 'file') box.querySelector('input').click();
+        if (b.dataset.c === 'frame') {
+          const v = box.querySelector('video'); b.disabled = true; b.textContent = '만드는 중…';
+          try {
+            const c = document.createElement('canvas'); c.width = Math.min(1280, v.videoWidth); c.height = Math.round(c.width * v.videoHeight / v.videoWidth);
+            c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+            const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+            await setCover((await api('POST', 'upload', blob, 'image/jpeg')).url);
+          } catch (err) { toast('이 영상은 장면을 뽑을 수 없어요. 사진 파일로 올려 주세요'); b.disabled = false; b.textContent = '이 장면을 표지로'; }
+        }
+      });
+      box.querySelector('input').onchange = async e => { const f = e.target.files[0]; if (f) setCover(await imageValue(f, 1280)); };
+    }
+    // 이벤트: 영상 화면 (main은 다시 그려지므로 위임)
+    $('main').addEventListener('click', e => {
+      if (view !== 'video') return;
+      if (e.target.id === 'vidPick') { $('vidFile').click(); return; }
+      const jx = e.target.closest('[data-vjob-x]');
+      if (jx) { VJOBS.splice(VJOBS.findIndex(j => j.key === jx.dataset.vjobX), 1); renderMain(); return; }
+      const a = e.target.closest('[data-vact]'); if (!a) return;
+      e.stopPropagation();
+      const id = a.closest('[data-vid]').dataset.vid, p = posts.find(o => o.id === id);
+      const act = a.dataset.vact;
+      if (act === 'pub') changeStatus(id, 'published');
+      if (act === 'hide') changeStatus(id, 'draft');
+      if (act === 'del') changeStatus(id, 'trash');
+      if (act === 'edit') openPost(id);
+      if (act === 'cover') openCoverPicker(p);
+    }, true);
+    $('main').addEventListener('change', e => {
+      if (e.target.id === 'vidFile') { [...e.target.files].forEach(uploadVideoFile); e.target.value = ''; return; }
+      const f = e.target.closest('[data-vk]');
+      if (f) saveVideoField(f.closest('[data-vid]').dataset.vid, f.dataset.vk, f.value.trim());
+    });
+    $('main').addEventListener('keydown', e => { if (e.target.matches && e.target.matches('.v-title') && e.key === 'Enter') e.target.blur(); });
+    $('main').addEventListener('submit', e => {
+      if (e.target.id !== 'vidYt') return;
+      e.preventDefault(); addYoutube($('vidYtUrl').value.trim());
+    });
+    // 영상 파일 끌어 놓기 (화면 어디에 놓아도 영상 탭이면 올린다)
+    ['dragenter', 'dragover'].forEach(t => $('main').addEventListener(t, e => {
+      if (view !== 'video' || ![...(e.dataTransfer.types || [])].includes('Files')) return;
+      e.preventDefault(); const d = $('vidDrop'); if (d) d.classList.add('over');
+    }));
+    $('main').addEventListener('dragleave', e => { const d = $('vidDrop'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('over'); });
+    $('main').addEventListener('drop', e => {
+      if (view !== 'video' || !e.dataTransfer.files.length) return;
+      e.preventDefault(); e.stopPropagation();
+      const d = $('vidDrop'); if (d) d.classList.remove('over');
+      [...e.dataTransfer.files].forEach(uploadVideoFile);
+    }, true);
+
     function renderTable() {
       const order = { idea: 0, draft: 1, published: 2, hold: 3 };
       const val = {
@@ -744,7 +1114,7 @@
         return (x < y ? -1 : x > y ? 1 : 0) * sortDir || byDateDesc(a, b);
       });
       const th = (k, label, cls = '') => `<th data-sort="${k}" class="${cls} ${sortKey === k ? 'sorted' : ''}">${label}${sortKey === k ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</th>`;
-      $('main').innerHTML = `<div class="table-wrap"><table class="list">
+      $('main').innerHTML = `<div class="board-wrap">${featBarHTML()}<div class="table-wrap"><table class="list">
         <thead><tr><th class="hide-m"></th>${th('title', '제목')}${th('status', '상태')}${th('category', '카테고리', 'hide-m')}${th('date', '날짜', 'hide-m')}${th('views', '조회수')}${th('d7', '최근 7일', 'hide-m')}</tr></thead>
         <tbody>${list.map(p => `<tr class="row ${draft && draft.id === p.id ? 'on' : ''}" data-id="${p.id}">
           <td class="hide-m">${p.thumbnail ? `<img class="th-img" src="${esc(p.thumbnail)}" alt="" loading="lazy">` : ''}</td>
@@ -755,7 +1125,7 @@
           <td class="num">${p.status === 'published' || vw(p.id).total ? fmtN(vw(p.id).total) : '-'}</td>
           <td class="num hide-m">${vw(p.id).d7 ? '+' + fmtN(vw(p.id).d7) : '-'}</td>
         </tr>`).join('') || '<tr><td colspan="7" class="col-empty">글이 없습니다</td></tr>'}</tbody>
-      </table></div>`;
+      </table></div></div>`;
     }
     /* ---------- 설문 결과 ---------- */
     /* 설문 결과는 서비스 + 기간별로 불러온다 (한국 시간 기준) */
@@ -1127,13 +1497,15 @@
     }
 
     function renderMain() {
+      if (view === 'video' && !videoCatOf(siteFilter)) view = 'board';   // 영상 게시판이 없는 서비스
+      $('videoTab').hidden = !videoCatOf(siteFilter);
       renderChips();
       // 다시 그려도 스크롤 위치 유지
       const key = el => el.classList.contains('col-body') ? 'col-' + el.closest('.col').dataset.status : el.className;
       const pos = {};
       document.querySelectorAll('#main .col-body, #main .table-wrap, #main .board').forEach(el => pos[key(el)] = [el.scrollTop, el.scrollLeft]);
-      document.body.classList.toggle('view-wide', view === 'survey' || view === 'settings');
-      view === 'list' ? renderTable() : view === 'survey' ? renderSurvey() : view === 'settings' ? renderSettings() : renderBoard();
+      document.body.classList.toggle('view-wide', view === 'survey' || view === 'settings' || view === 'video');
+      view === 'video' ? renderVideos() : view === 'list' ? renderTable() : view === 'survey' ? renderSurvey() : view === 'settings' ? renderSettings() : renderBoard();
       document.querySelectorAll('#main .col-body, #main .table-wrap, #main .board').forEach(el => {
         const p = pos[key(el)]; if (p) { el.scrollTop = p[0]; el.scrollLeft = p[1]; }
       });

@@ -84,7 +84,19 @@
     }
 
     let html = '';
-    if (isGrid) {
+    const isVideo = !!(catInfo && catInfo.layout === 'video');
+    const videoCat = CATEGORIES.find(c => c.layout === 'video');
+    let videoList = [];   // 크게 보기 창에서 넘겨 볼 영상 순서
+    if (isVideo) {
+      // 영상 게시판 (이용 방법): 정한 순서대로 전부, 누르면 그 자리에서 재생
+      videoList = videoPosts(validCat);
+      document.title = catLabel(validCat) + ' - ' + SITE.name;
+      const total = videoList.reduce((n, p) => n + (p.duration || 0), 0);
+      html = `<div class="wrap">
+        <div class="cat-head"><h1>${esc(catLabel(validCat))}</h1><p>${esc(catInfo.desc)} · 영상 ${videoList.length}개${total >= 60 ? ' · 모두 보면 약 ' + Math.round(total / 60) + '분' : ''}</p></div>
+        <div class="vd-grid">${videoList.map(videoCard).join('') || '<div class="empty">아직 올라온 영상이 없습니다.</div>'}</div>
+      </div>`;
+    } else if (isGrid) {
       // 사진 카드 격자 (현장 스케치)
       const posts = all.filter(p => p.category === validCat);
       document.title = catLabel(validCat) + ' - ' + SITE.name;
@@ -122,6 +134,9 @@
       // 홈 1쪽: 사진 격자 카테고리(현장 스케치) 최신 4곳 미리보기
       const gridCat = CATEGORIES.find(c => c.layout === 'grid');
       const sketches = gridCat && page === 1 ? all.filter(p => p.category === gridCat.id).slice(0, 4) : [];
+      // 홈 1쪽: 영상 게시판(이용 방법) 앞쪽 4개 미리보기
+      if (videoCat && page === 1) videoList = videoPosts(videoCat.id);
+      const videos = videoList.slice(0, 4);
       html = `<div class="wrap">
         <section class="intro">
           <h1>${SITE.introTitle}</h1>
@@ -152,6 +167,9 @@
         ${sketches.length ? `
         <div class="section-title sk-home-title"><span>${esc(gridCat.label)}</span><a href="index.html?cat=${gridCat.id}">전체 보기 →</a></div>
         <div class="sk-grid sk-home">${sketches.map(sketchCard).join('')}</div>` : ''}
+        ${videos.length ? `
+        <div class="section-title sk-home-title"><span>${esc(videoCat.label)}</span><a href="index.html?cat=${videoCat.id}">${videoList.length > 4 ? '영상 ' + videoList.length + '개 모두 보기' : '전체 보기'} →</a></div>
+        <div class="vd-grid vd-home">${videos.map(videoCard).join('')}</div>` : ''}
         <div class="section-title">최신 글</div>
         <div class="layout">
           <div>
@@ -163,6 +181,7 @@
       </div>`;
     }
     main.innerHTML = html;
+    setupVideoModal(videoList, main);
   </script>
 </body>
 </html>
