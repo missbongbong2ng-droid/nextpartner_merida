@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SelB 기본 명함 만들기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* SelB 기본 명함 만들기 — 4초 반복 애니메이션 (1080×1080)
+     브라우저에서 열면 계속 반복 재생, ?render=1 이면 window.renderAt(t)로 프레임 단위 렌더 */
+  :root { --brand:#2F46D6; --accent:#3FD6A5; --ink:#1B2033; --ink2:#4A5170; --muted:#8B90A6; --line:#E4E7F0; --soft:#EDF1FF; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { background:#E9ECF5; font-family:Pretendard, 'Pretendard Variable', system-ui, sans-serif; }
+  body { min-height:100vh; display:grid; place-items:center; }
+  #stage { width:1080px; height:1080px; position:relative; overflow:hidden; background:#F5F7FD; }
+  .blob { position:absolute; border-radius:50%; filter:blur(90px); opacity:.55; }
+  .b1 { width:520px; height:520px; left:-160px; top:-140px; background:#B9C3FF; }
+  .b2 { width:460px; height:460px; right:-140px; top:-120px; background:#C9F3E5; }
+  .b3 { width:520px; height:520px; right:-180px; bottom:-200px; background:#FFD0DE; }
+
+  #card { position:absolute; left:110px; top:215px; width:860px; height:570px; background:#fff; border-radius:40px;
+          box-shadow:0 40px 90px rgba(47,70,214,.16), 0 6px 18px rgba(27,32,51,.06); overflow:hidden; transform-origin:50% 60%; }
+  #bar { position:absolute; left:0; top:0; height:12px; width:100%; background:linear-gradient(90deg,#6C7BFF,#3FD6A5); transform-origin:0 50%; }
+  #badge { position:absolute; right:44px; top:48px; display:flex; align-items:center; gap:10px; padding:12px 22px 12px 14px;
+           background:var(--soft); color:var(--brand); border-radius:999px; font-weight:700; font-size:26px; }
+  #badge i { width:34px; height:34px; border-radius:50%; background:var(--brand); display:grid; place-items:center; }
+  #photo { position:absolute; left:60px; top:64px; width:168px; height:168px; border-radius:50%; overflow:hidden;
+           border:6px solid #fff; box-shadow:0 8px 24px rgba(27,32,51,.14); background:#E4E7F0; }
+  #photo img { width:100%; height:100%; object-fit:cover; display:block; }
+  #photoPh { position:absolute; left:60px; top:64px; width:168px; height:168px; border-radius:50%; border:4px dashed #C9CFE3; }
+  #name { position:absolute; left:266px; top:92px; font-size:64px; font-weight:800; color:var(--ink); letter-spacing:-1px; white-space:nowrap; }
+  #caret { display:inline-block; width:5px; height:60px; background:var(--brand); margin-left:6px; vertical-align:-6px; border-radius:2px; }
+  #role { position:absolute; left:268px; top:180px; font-size:30px; font-weight:500; color:var(--ink2); white-space:nowrap; }
+  #div { position:absolute; left:60px; top:276px; height:2px; width:520px; background:var(--line); transform-origin:0 50%; }
+  .row { position:absolute; left:60px; display:flex; align-items:center; gap:18px; font-size:30px; font-weight:600; color:var(--ink); white-space:nowrap; }
+  .row i { width:52px; height:52px; border-radius:16px; background:var(--soft); display:grid; place-items:center; flex:none; }
+  #r1 { top:316px; } #r2 { top:394px; } #r3 { top:472px; }
+  #qr { position:absolute; right:58px; bottom:58px; width:176px; height:176px; }
+  #done { position:absolute; left:50%; top:835px; transform:translateX(-50%); display:flex; align-items:center; gap:14px;
+          background:var(--ink); color:#fff; font-size:34px; font-weight:700; padding:20px 38px 20px 24px; border-radius:999px;
+          box-shadow:0 16px 40px rgba(27,32,51,.22); white-space:nowrap; }
+  #done i { width:46px; height:46px; border-radius:50%; background:var(--accent); display:grid; place-items:center; }
+  #shine { position:absolute; top:-40%; left:0; width:180px; height:180%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent); transform:rotate(18deg); pointer-events:none; }
+  svg { display:block; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <div id="card">
+    <div id="bar"></div>
+    <div id="badge"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/></svg></i>기본 명함</div>
+    <div id="photoPh"></div>
+    <div id="photo"><img src="../assets/face_A.jpg" alt=""></div>
+    <div id="name"><span id="nameTxt"></span><span id="caret"></span></div>
+    <div id="role">리더십 · 조직문화 강사</div>
+    <div id="div"></div>
+    <div class="row" id="r1"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2F46D6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></i>010-1234-5678</div>
+    <div class="row" id="r2"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2F46D6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></i>jiwon.kim@email.com</div>
+    <div class="row" id="r3"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2F46D6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></i>지원 리더십 연구소</div>
+    <svg id="qr" viewBox="0 0 25 25" shape-rendering="crispEdges"></svg>
+    <div id="shine"></div>
+  </div>
+
+  <div id="done"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i>기본 명함 완성!</div>
+</div>
+
+<script>
+// ── 타임라인 (초) ──────────────────────────────────────────
+const DUR = 4.0;
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, s, e) => clamp((t - s) / (e - s));
+const outCubic = x => 1 - Math.pow(1 - x, 3);
+const outBack = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const NAME = '김지원';
+
+// QR 모양 (고정 시드, 실제로 읽히는 코드는 아님)
+const QN = 25, cells = [];
+(() => {
+  let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const F = [[0, 0], [18, 0], [0, 18]];
+  const inF = (x, y, pad = 0) => F.find(([fx, fy]) => x >= fx - pad && x < fx + 7 + pad && y >= fy - pad && y < fy + 7 + pad);
+  for (let y = 0; y < QN; y++) for (let x = 0; x < QN; x++) {
+    const f = inF(x, y);
+    let on;
+    if (f) { const dx = x - f[0], dy = y - f[1]; on = dx === 0 || dy === 0 || dx === 6 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4); }
+    else if (inF(x, y, 1)) on = false;   // 찾기 무늬 둘레는 비움
+    else on = rnd() < 0.47;
+    if (on) cells.push({ x, y, d: Math.hypot(x - 12, y - 12) / 17 + rnd() * 0.15 });
+  }
+  $('qr').innerHTML = cells.map((c, i) => `<rect id="q${i}" x="${c.x}" y="${c.y}" width="1" height="1" fill="#1B2033"/>`).join('');
+})();
+const qrRects = cells.map((_, i) => document.getElementById('q' + i));
+
+function renderAt(t) {
+  t = ((t % DUR) + DUR) % DUR;
+  // 끝부분 0.3초는 전체 페이드아웃 → 반복 이음새 부드럽게
+  const out = 1 - prog(t, 3.72, 4.0);
+
+  // 1) 빈 카드 등장 0.0–0.45
+  const c = outBack(prog(t, 0.0, 0.45));
+  const settle = outCubic(prog(t, 3.0, 3.25)) - outCubic(prog(t, 3.25, 3.5));   // 완성 순간 살짝 튀기
+  $('card').style.opacity = clamp(prog(t, 0, 0.25)) * out;
+  $('card').style.transform = `translateY(${(1 - c) * 60}px) scale(${0.9 + 0.1 * c + settle * 0.025})`;
+  $('bar').style.transform = `scaleX(${outCubic(prog(t, 0.15, 0.6))})`;
+  $('badge').style.opacity = prog(t, 0.3, 0.5);
+  $('badge').style.transform = `translateY(${(1 - outCubic(prog(t, 0.3, 0.5))) * -12}px)`;
+  $('photoPh').style.opacity = prog(t, 0.2, 0.4) * (1 - prog(t, 1.3, 1.45));
+
+  // 2) 이름 타이핑 0.5–1.0, 커서 깜빡임
+  const n = Math.floor(prog(t, 0.5, 1.0) * NAME.length + 0.0001);
+  $('nameTxt').textContent = NAME.slice(0, n);
+  const typing = t > 0.42 && t < 1.25;
+  $('caret').style.opacity = typing ? ((t < 1.0 || Math.floor(t * 4) % 2 === 0) ? 1 : 0) : 0;
+
+  // 3) 직함 1.0–1.3
+  const r = outCubic(prog(t, 1.0, 1.3));
+  $('role').style.opacity = r; $('role').style.transform = `translateY(${(1 - r) * 16}px)`;
+
+  // 4) 사진 1.25–1.65 (톡 하고 들어오기)
+  const p = outBack(prog(t, 1.25, 1.65));
+  $('photo').style.opacity = prog(t, 1.25, 1.4);
+  $('photo').style.transform = `scale(${0.4 + 0.6 * p})`;
+
+  // 5) 구분선 + 연락처 3줄 1.6–2.35
+  $('div').style.transform = `scaleX(${outCubic(prog(t, 1.6, 1.9))})`;
+  ['r1', 'r2', 'r3'].forEach((id, i) => {
+    const k = outCubic(prog(t, 1.7 + i * 0.18, 2.0 + i * 0.18));
+    $(id).style.opacity = k; $(id).style.transform = `translateX(${(1 - k) * -28}px)`;
+  });
+
+  // 6) QR 가운데부터 채워지기 2.3–2.9
+  const q = prog(t, 2.3, 2.9);
+  for (let i = 0; i < cells.length; i++) qrRects[i].style.opacity = cells[i].d * 0.85 < q ? 1 : 0;
+
+  // 7) 반짝임 + 완성 배지 3.0–3.6
+  const sh = prog(t, 3.0, 3.45);
+  $('shine').style.opacity = sh > 0 && sh < 1 ? 1 : 0;
+  $('shine').style.transform = `translateX(${-260 + sh * 1300}px) rotate(18deg)`;
+  const d = outBack(prog(t, 3.05, 3.4));
+  $('done').style.opacity = prog(t, 3.05, 3.2) * out;
+  $('done').style.transform = `translateX(-50%) translateY(${(1 - d) * 30}px) scale(${0.85 + 0.15 * d})`;
+}
+window.renderAt = renderAt;
+window.FILM_READY = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.complete ? 1 : new Promise(r => i.onload = i.onerror = r))]);
+
+if (!/render=1/.test(location.search)) {
+  const t0 = performance.now();
+  const loop = now => { renderAt((now - t0) / 1000); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+} else renderAt(0);
+</script>
+</body>
+</html>

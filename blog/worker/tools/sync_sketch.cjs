@@ -71,7 +71,11 @@ async function pool(tasks, n) { let k = 0; await Promise.all(Array.from({ length
   cases.forEach((c, idx) => {
     const [y, mo] = (c.period.match(/(\d{4})\.\s*(\d{1,2})/) || []).slice(1);
     const key = y + mo; perMonth[key] = (perMonth[key] || 0) + 1;
-    const date = `${y}-${mo.padStart(2, '0')}-${String(29 - perMonth[key]).padStart(2, '0')}`; // 같은 달 안에서는 홈페이지 순서대로
+    // 홈페이지에는 연·월만 있어서, 같은 달 안에서는 홈페이지 순서대로 28일, 27일…을 붙인다.
+    // 단, 오늘(한국 시간)보다 뒤 날짜는 만들지 않는다 (미래 발행일 방지)
+    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    const guess = `${y}-${mo.padStart(2, '0')}-${String(29 - perMonth[key]).padStart(2, '0')}`;
+    const date = guess > today ? today : guess;
     const name = tidy(c.name);
     const svc = services(c.services);
     // 현장 스케치는 사진만: 쓴 솔루션은 적지 않고 시기·행사명만
@@ -90,7 +94,7 @@ async function pool(tasks, n) { let k = 0; await Promise.all(Array.from({ length
       featured: false, body, images: {}, memo: '모리아AI 홈페이지 도입사례에서 자동으로 가져온 글 (worker/tools/sync_sketch.cjs)', source: 'https://moriahai.com/cases',
     };
     const q = s => "'" + String(s).replace(/'/g, "''") + "'";
-    sql.push(`INSERT INTO posts (id, slug, status, category, date, featured, data, updated_at) VALUES (${q(post.id)}, ${q(post.slug)}, 'published', 'sketch', ${q(date)}, 0, ${q(JSON.stringify(post))}, ${Date.now() - idx}) ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, status=excluded.status, category=excluded.category, date=excluded.date, data=excluded.data, updated_at=excluded.updated_at;`);
+    sql.push(`INSERT INTO posts (id, slug, status, category, date, featured, data, updated_at) VALUES (${q(post.id)}, ${q(post.slug)}, 'published', 'sketch', ${q(date)}, 0, ${q(JSON.stringify(post))}, ${Date.now() - idx}) ON CONFLICT(id) DO NOTHING;`); // 이미 있는 글은 건드리지 않음 (관리자에서 고친 날짜·내용 보존)
   });
   fs.writeFileSync(OUT_SQL, sql.join('\n') + '\n');
   console.log('SQL', OUT_SQL, sql.length, '건');

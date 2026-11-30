@@ -24,16 +24,24 @@ const SITES = {
     postCtaSub: '대화 몇 번이면 프로필·소개 문구·명함까지 AI가 정리해 드려요.',
     avatar: 'P',
     navExtra: { label: '서비스 소개', href: 'service.html', page: 'service' },
+    navExtra2: { label: '셀브 친구들', href: 'friends.html', page: 'friends' },
+    // 셀브 친구들(캐릭터)을 화면 곳곳에: 카테고리별 담당 친구, 글쓴이 얼굴, 설문은 아이비
+    friends: { avatar: 'selbi', survey: 'ibi', empty: 'newbi', notFound: 'levi', cta: 'newbi',
+      byCat: { news: 'ringbi', brand: 'selbi', event: 'bibi', howto: 'newbi', anim: 'pibi' } },
     side: { eyebrow: 'AI SELF BRANDING', title: '대화 몇 번이면<br>나를 알리는 AI 명함 완성', text: '셀브와 이야기하며 내 강점을 찾고, 카톡·QR로 바로 건네세요.', btn: '서비스 소개 영상 보기', href: 'service.html' },
     author: { name: 'SelB 팀', bio: 'AI 셀프 브랜딩 · AI 명함 서비스' },
     copyright: 'ⓒ SelB. 이 글의 내용을 인용할 때는 출처(SelB BLOG)와 링크를 함께 남겨 주세요.',
     categories: [
       { id: 'news', label: '소식', desc: 'SelB 기능 소개, 업데이트, 서비스 공지와 안내' },
-      { id: 'brand', label: '브랜드', desc: '나를 알리는 셀프 브랜딩 팁과 고객 이야기' },
+      // videoStrip: 이 카테고리 화면 위쪽에 영상 게시판(anim) 칸을 함께 보여 준다 (일반 글 + 애니메이션)
+      { id: 'brand', label: '브랜드', desc: '나를 알리는 셀프 브랜딩 팁과 고객 이야기', videoStrip: 'anim' },
       { id: 'event', label: '이벤트', desc: '진행 중인 이벤트와 혜택 소식' },
       // 이용 방법: 사용법 영상 게시판. 관리자 '영상' 탭에서 올리고 순서를 정한다 (videoOrder 순)
       // video: 목록을 영상 카드로, 누르면 그 자리에서 재생 / 발행된 영상이 없으면 메뉴에 안 보임
       { id: 'howto', label: '이용 방법', desc: '영상으로 보는 SelB 사용법', layout: 'video', feed: false },
+      // 애니메이션: 셀브 친구들 애니메이션 게시판 (관리자 '영상' 탭 → '애니메이션', 유튜브 주소로 넣기)
+      // navParent: 메뉴에 따로 두지 않고 '브랜드' 화면 안에 보여 준다 (전체 목록은 ?cat=anim)
+      { id: 'anim', label: '셀브 친구들 애니메이션', desc: '셀브 친구들이 나오는 짧은 애니메이션', layout: 'video', feed: false, videoNoun: '애니메이션', navParent: 'brand' },
     ],
   },
   moriahai: {
@@ -70,6 +78,75 @@ const SITES = {
     navLinks: [],
   },
 };
+/* ---------- 셀브 친구들 (SelB 캐릭터, 공식 소개: https://selb.ai/team) ----------
+   셀브 로고의 일곱 색에서 태어난 일곱 친구. 이미지는 /assets/img/selb/friends/
+   {id}.webp(빛나는 기본 모습·투명) {id}-cut.webp(3D) {id}-scene.webp {id}-life2~6.webp {id}-face1-1~2-3.webp
+   ※ selb.ai 원본 파일은 selbi/pibi 이름이 서로 바뀌어 있어서, 여기서는 실제 캐릭터 이름으로 바로잡아 저장함 */
+const FRIEND_IMG = '/assets/img/selb/friends/';
+const SELB_FRIENDS = [
+  { id: 'selbi', name: '셀비', code: 'SEL-B', en: 'Self Brand', role: '브랜드 메이커', color: '#5B7BF0', soft: '#E9EEFF',
+    line: '나라는 사람을 브랜드로 보여 드리는 일을 함께해요.', short: '나다운 브랜드를 그려요',
+    symbol: '별', symbolLine: '더듬이 끝의 별은 길을 잃지 않게 비추는 표시',
+    scene: '색을 고르며 나다운 브랜드를 그려요', life: ['새 명함을 꼼꼼히 다듬어요', '사람들 앞에 나를 내보여요', '프로필 사진 찍을 자리를 꾸며요', '명함 모양을 이리저리 맞춰 봐요', '노을 보며 잠깐 쉬어 가요'] },
+  { id: 'pibi', name: '피비', code: 'P-B', en: 'Personal Brand', role: '프로필 코치', color: '#F39A2E', soft: '#FFF1DF',
+    line: '내 경험을 차곡차곡 쌓아 나다운 프로필을 만들어 드려요.', short: '경험을 차곡차곡 모아요',
+    symbol: '해', symbolLine: '해는 쌓아 온 경험을 환하게 비추는 표시',
+    scene: '지난 사진을 넘기며 경험을 모아요', life: ['받은 자격증을 책장에 꽂아요', '비 오는 날엔 일기를 써요', '자료를 갈래별로 정리해요', '이룬 일들을 게시판에 붙여요', '햇살 아래 화분에 물을 줘요'] },
+  { id: 'bibi', name: '비비', code: 'B-B', en: 'Bestie Brand', role: '만남 매니저', color: '#EC6A9C', soft: '#FFE8F1',
+    line: '만난 분들과의 인연을 이어 가도록 챙겨 드려요.', short: '만난 인연을 챙겨요',
+    symbol: '하트', symbolLine: '하트는 한 번 만난 인연을 오래 아끼는 마음',
+    scene: '카페에서 명함을 주고받아요', life: ['찾아온 손님을 반겨요', '쌓인 편지에 하나하나 답해요', '친구를 기다리며 커피를 시켜 두어요', '반가운 전화를 받아요', '고마운 분께 드릴 선물을 싸요'] },
+  { id: 'ibi', name: '아이비', code: 'I-B', en: 'Idea Brand', role: '카피라이터', color: '#E5B21F', soft: '#FFF6D6',
+    line: '나를 알릴 말을 함께 다듬어 드려요.', short: '나를 알릴 말을 다듬어요',
+    symbol: '번개', symbolLine: '번개는 머리에 번뜩 떠오른 한 문장',
+    scene: '포스트잇 가득, 아이디어를 모아요', life: ['밤늦게 번뜩이는 문장을 적어요', '아침엔 타자기로 초안을 써요', '화이트보드 가득 생각을 펼쳐요', '서점에서 영감을 찾아요', '공원 벤치에서 문장을 다듬어요'] },
+  { id: 'newbi', name: '뉴비', code: 'NEW-B', en: 'New Brand', role: '첫걸음 코치', color: '#6CC24A', soft: '#EAF8E2',
+    line: '새로운 시작에 맞춰 나를 알리는 첫걸음을 함께해요.', short: '새 출발을 함께해요',
+    symbol: '새싹', symbolLine: '새싹은 이제 막 돋아난 새 출발',
+    scene: '새 길 앞에서 첫발을 떼요', life: ['새 가방을 메고 첫날을 맞아요', '언덕 위에서 해 뜨는 걸 봐요', '새로운 곳으로 떠날 준비를 해요', '작은 씨앗을 심어요', '새 운동화를 신고 나서요'] },
+  { id: 'ringbi', name: '링비', code: 'LIN-B', en: 'Link Brand', role: '연결 매니저', color: '#2FB4E0', soft: '#E1F5FC',
+    line: '필요한 분께 나를 알리고 이어 드려요.', short: '필요한 곳에 나를 알려요',
+    symbol: '종이비행기', symbolLine: '종이비행기는 나를 필요한 곳까지 실어 나르는 날개',
+    scene: '종이비행기로 소식을 띄워요', life: ['우체통에 편지를 넣어요', '두 마을을 잇는 다리 위를 날아요', '집과 집 사이를 이어요', '여기저기 연락을 이어 줘요', '항구에서 편지를 실어 보내요'] },
+  { id: 'levi', name: '레비', code: 'LE-B', en: 'Legacy Brand', role: '커리어 멘토', color: '#8B5CF6', soft: '#F1EAFF',
+    line: '쌓아 오신 경력을 나만의 이야기로 정리해 드려요.', short: '쌓아 온 경력을 정리해요',
+    symbol: '달', symbolLine: '달은 오랜 시간 쌓아 온 고요한 지혜',
+    scene: '책장 사이에서 지난 일을 정리해요', life: ['사진첩을 넘기며 이야기를 떠올려요', '쌓은 경험을 강연으로 나눠요', '지난 일을 차근차근 적어요', '오래된 나무 아래에서 쉬어요', '차분히 다음 수를 생각해요'] },
+];
+const FRIEND_FACES = [['face1-1', '웃을 때'], ['face1-2', '놀랄 때'], ['face1-3', '졸릴 때'], ['face2-1', '뿌듯할 때'], ['face2-2', '수줍을 때'], ['face2-3', '생각할 때']];
+const FRIENDS_TOGETHER = [['together-picnic', '햇살 좋은 날, 다 함께 소풍'], ['together-campfire', '별 아래 모닥불 앞에서 나누는 이야기'], ['together-party', '좋은 일이 생긴 날엔 다 같이 축하'], ['together-photo', '일곱이 꼭 붙어 찍은 단체 사진']];
+function friendOf(id) { return SELB_FRIENDS.find(f => f.id === id) || null; }
+// 이 블로그에서 쓸 친구 (SITE.friends 설정이 있는 블로그만, 없으면 null)
+function siteFriend(key, cat) {
+  const cfg = SITE.friends; if (!cfg) return null;
+  return friendOf(key === 'cat' ? (cfg.byCat || {})[cat] : cfg[key]);
+}
+function friendImg(f, kind) { return FRIEND_IMG + f.id + (kind ? '-' + kind : '') + '.webp'; }
+// 화면 곳곳에 쓰는 친구 조각 (SITE.friends가 없는 블로그에서는 모두 빈 문자열)
+function friendsIntroHTML() {
+  if (!SITE.friends) return '';
+  return `<a class="intro-friends" href="friends.html" title="셀브 친구들 보기">${SELB_FRIENDS.map((f, i) => `<img src="${friendImg(f)}" alt="${esc(f.name)}" style="--i:${i}" loading="lazy">`).join('')}</a>`;
+}
+function friendCatHTML(catId) {
+  const f = siteFriend('cat', catId); if (!f) return '';
+  return `<a class="cat-friend" href="friends.html#${f.id}" style="--fc:${f.color};--fs:${f.soft}"><img src="${friendImg(f, 'cut')}" alt=""><span><b>${esc(f.name)}</b> ${esc(f.role)}<small>${esc(f.short)}</small></span></a>`;
+}
+function friendsSideHTML() {
+  if (!SITE.friends) return '';
+  return `<a class="side-friends" href="friends.html">
+    <div class="sf-pics">${SELB_FRIENDS.map(f => `<img src="${friendImg(f)}" alt="${esc(f.name)}" loading="lazy">`).join('')}</div>
+    <div class="eyebrow">SELB FRIENDS</div>
+    <h4>나를 브랜드로 만드는<br>일곱 친구</h4>
+    <p>셀비·피비·비비·아이비·뉴비·링비·레비가 셀프 브랜딩을 한 가지씩 도와드려요.</p>
+    <span class="sf-more">친구들 만나 보기 →</span>
+  </a>`;
+}
+function emptyHTML(msg, key) {
+  const f = siteFriend(key || 'empty');
+  return `<div class="empty">${f ? `<img class="empty-friend" src="${friendImg(f, 'face2-3')}" alt="">` : ''}${msg}</div>`;
+}
+function friendTagHTML(f) { return `<span class="fr-tag" style="--fc:${f.color};--fs:${f.soft}">${esc(f.name)} <small>${esc(f.code)}</small></span>`; }
+
 /* 독자 설문: 글 페이지에서 무작위로 한 문항 (assets/survey.js), 결과는 관리자 '설문' 탭
    chance: 글을 연 방문자 중 설문을 볼 비율 / weight: 문항이 뽑힐 상대 비중 */
 const SURVEY = { chance: 0.3, answeredDays: 30, closedDays: 7 };
@@ -259,6 +336,36 @@ function hasVideos(cat) { try { return videoPosts(cat).length > 0; } catch (e) {
 function videoThumb(p) {
   return p.thumbnail || (ytId(p.video) ? `https://i.ytimg.com/vi/${ytId(p.video)}/hqdefault.jpg` : '');
 }
+function isVertical(p) { return /youtube\.com\/shorts\//.test(p.video || '') || !!p.vertical; }
+/* 카테고리 화면 위쪽 영상 칸 (예: 브랜드 → 셀브 친구들 애니메이션)
+   큰 대표 영상 1 + 옆 작은 영상 3, 누르면 그 자리에서 재생. 아직 없으면 '곧 찾아와요' 안내 */
+function videoStripHTML(stripCat, list) {
+  const c = ALL_CATEGORIES.find(x => x.id === stripCat && x.site === SITE.id); if (!c) return '';
+  const noun = c.videoNoun || '영상';
+  const head = `<div class="as-head"><div><span class="as-eyebrow">ANIMATION</span><h2>${esc(c.label)}</h2></div>
+    ${list.length ? `<a class="as-all" href="index.html?cat=${c.id}">${noun} ${list.length}개 모두 보기 →</a>` : ''}</div>`;
+  if (!list.length) {
+    return `<section class="anim-strip empty-strip">${head}
+      <div class="as-soon">${SITE.friends ? `<img src="${FRIEND_IMG}together-party.webp" alt="">` : ''}
+        <div><b>${esc(c.label)}이 곧 찾아와요</b><span>${esc(c.desc)}. 공개되면 여기에서 바로 볼 수 있어요.</span></div></div>
+    </section>`;
+  }
+  const [main, ...rest] = list;
+  const th = p => videoThumb(p);
+  return `<section class="anim-strip">${head}
+    <div class="as-body">
+      <a class="as-main" href="${postUrl(main)}" data-v="${esc(main.slug)}">
+        <div class="vd-img">${th(main) ? `<img src="${esc(th(main))}" alt="" loading="lazy">` : ''}<span class="vd-play" aria-hidden="true"></span>
+          ${main.duration ? `<span class="vd-dur">${fmtDur(main.duration)}</span>` : ''}${isVertical(main) ? '<span class="as-badge">쇼츠</span>' : ''}</div>
+        <div class="as-txt"><span class="as-new">NEW</span><h3>${esc(main.title)}</h3>${main.summary ? `<p>${esc(main.summary)}</p>` : ''}</div>
+      </a>
+      ${rest.length ? `<div class="as-side">${rest.slice(0, 3).map(p => `<a class="as-item" href="${postUrl(p)}" data-v="${esc(p.slug)}">
+        <div class="vd-img">${th(p) ? `<img src="${esc(th(p))}" alt="" loading="lazy">` : ''}<span class="vd-play" aria-hidden="true"></span>${isVertical(p) ? '<span class="as-badge">쇼츠</span>' : ''}</div>
+        <div><h4>${esc(p.title)}</h4>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</div>
+      </a>`).join('')}</div>` : ''}
+    </div>
+  </section>`;
+}
 function videoCard(p, i) {
   const th = videoThumb(p);
   return `<a class="vd-card" href="${postUrl(p)}" data-v="${esc(p.slug)}">
@@ -307,6 +414,7 @@ function setupVideoModal(list, root) {
     i = (n + list.length) % list.length;
     const p = list[i];
     $q('.vd-player').innerHTML = videoPlayerHTML(p, true);
+    box.classList.toggle('vertical', isVertical(p));
     $q('.vd-no').textContent = (i + 1) + ' / ' + list.length;
     $q('h2').textContent = p.title; $q('p').textContent = p.summary || '';
     $q('.vd-more').href = postUrl(p);
@@ -361,6 +469,7 @@ function thumbHTML(p, extraClass) {
   return `<div class="${cls} thumb-ph cat-${esc(p.category)}">
     <span class="ph-cat">${esc(catLabel(p.category))}</span>
     <span class="ph-title">${esc(p.title)}</span>
+    ${(f => f ? `<img class="ph-friend" src="${friendImg(f)}" alt="" loading="lazy">` : '')(siteFriend('cat', p.category))}
   </div>`;
 }
 
@@ -409,15 +518,16 @@ function linkAttrs(x) { return x.external ? ' target="_blank" rel="noopener"' : 
 function renderHeader(activeCat, activePage) {
   const el = document.getElementById('site-header');
   if (!el) return;
-  const ex = SITE.navExtra;
+  const ex = SITE.navExtra, ex2 = SITE.navExtra2;
   el.innerHTML = `
     <div class="wrap header-inner">
       <a class="logo" href="index.html">${logoHTML()}</a>
       <nav class="nav" aria-label="카테고리">
         ${ex ? `<a href="${ex.href}"${linkAttrs(ex)} class="${ex.page && activePage === ex.page ? 'active' : ''}">${ex.label}</a>
+        ${ex2 ? `<a href="${ex2.href}"${linkAttrs(ex2)} class="${ex2.page && activePage === ex2.page ? 'active' : ''}">${ex2.label}</a>` : ''}
         <span class="nav-sep"></span>` : ''}
         <a href="index.html" class="${activePage === 'home' && !activeCat ? 'active' : ''}">전체 글</a>
-        ${CATEGORIES.filter(c => c.layout !== 'video' || c.id === activeCat || hasVideos(c.id)).map(c => `<a href="index.html?cat=${c.id}" class="${c.id === activeCat ? 'active' : ''}">${c.label}</a>`
+        ${CATEGORIES.filter(c => !c.navParent && (c.layout !== 'video' || c.id === activeCat || hasVideos(c.id))).map(c => `<a href="index.html?cat=${c.id}" class="${c.id === activeCat || c.id === ((CATEGORIES.find(x => x.id === activeCat) || {}).navParent) ? 'active' : ''}">${c.label}</a>`
           + (SITE.navLinks || []).filter(l => l.after === c.id).map(l => `<a href="${l.href}"${linkAttrs(l)}>${l.label}</a>`).join('')).join('')}
       </nav>
       <a class="btn btn-primary header-cta" href="${esc(SITE.ctaUrl)}" target="_blank" rel="noopener">${esc(SITE.ctaText)}</a>
@@ -433,6 +543,7 @@ function renderFooter() {
         <div class="logo">${logoHTML()}</div>
         <p class="footer-tag">${esc(SITE.tagline)}</p>
       </div>
+      ${SITE.friends ? `<a class="footer-friends" href="friends.html" title="셀브 친구들 보기">${SELB_FRIENDS.map(f => `<img src="${friendImg(f)}" alt="${esc(f.name)}" loading="lazy">`).join('')}<span>나를 브랜드로 만드는 일곱 친구</span></a>` : ''}
     </div>`;
 }
 

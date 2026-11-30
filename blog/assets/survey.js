@@ -70,6 +70,9 @@
   .sv-card .sv-row .btn:disabled { opacity: .45; cursor: default; }
   .sv-card .sv-thanks { padding: 22px 18px; text-align: center; color: var(--ink); line-height: 1.6; font-weight: 600; background: var(--brand-soft); }
   .sv-card .sv-thanks .big { font-size: 30px; display: block; margin-bottom: 4px; }
+  .sv-card .sv-ico.friend { background: rgba(255,255,255,.92); padding: 2px; }
+  .sv-card .sv-ico.friend img { width: 100%; height: 100%; object-fit: contain; }
+  .sv-card .sv-thanks img.big { width: 64px; height: 64px; object-fit: contain; margin: 0 auto 6px; }
   @media (max-width: 640px) { .sv-card { left: 12px; right: 12px; bottom: 12px; width: auto; } }
   `;
   let shown = false;
@@ -79,8 +82,9 @@
     const card = document.createElement('div');
     card.className = 'sv-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', '짧은 설문');
     const scale = Q.type === 'scale';
-    card.innerHTML = `<div class="sv-top"><span class="sv-ico">🙌</span>
-        <div class="sv-hi"><b>잠깐, 10초만 도와주세요</b><span>1문항 · 누르기만 하면 끝나요</span></div>
+    const FR = typeof siteFriend === 'function' ? siteFriend('survey') : null;   // 셀브 블로그는 아이비가 묻는다
+    card.innerHTML = `<div class="sv-top">${FR ? `<span class="sv-ico friend"><img src="${friendImg(FR)}" alt="${esc(FR.name)}"></span>` : '<span class="sv-ico">🙌</span>'}
+        <div class="sv-hi"><b>${FR ? esc(FR.name) + '가 묻는 10초 질문' : '잠깐, 10초만 도와주세요'}</b><span>1문항 · 누르기만 하면 끝나요</span></div>
         <button class="sv-x" aria-label="닫기">×</button></div>
       <div class="sv-body"><span class="sv-tag">${preview ? '미리보기 · 저장 안 됨' : esc(Q.topic)}</span>
         <h4>${esc(Q.q)}</h4>
@@ -112,7 +116,7 @@
       const savedP = send({ site: SITE.id, postId: post.id, qid: Q.id, answer }).then(r => (saved = r));
       const base = { site: SITE.id, postId: post.id, qid: Q.id, answer };
       const thanks = () => {
-        card.innerHTML = '<div class="sv-thanks"><span class="big">💙</span>소중한 의견 고마워요.<br>더 좋은 글로 찾아올게요!</div>';
+        card.innerHTML = `<div class="sv-thanks">${FR ? `<img class="big" src="${friendImg(FR, 'face2-1')}" alt="">` : '<span class="big">💙</span>'}소중한 의견 고마워요.<br>더 좋은 글로 찾아올게요!</div>`;
         setTimeout(close, 1800);
       };
       card.querySelector('.sv-row').addEventListener('click', async ev => {

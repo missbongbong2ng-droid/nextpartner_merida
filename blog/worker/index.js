@@ -31,8 +31,8 @@ export default {
       // 예전 글 관리 주소 → 새 주소
       if (p === '/write' || p === '/write.html') return Response.redirect(url.origin + '/admin', 301);
       // 서비스별 페이지 원본은 그 블로그 주소로만 연다 (예: /sites/moriahai-service → /moriahai/service)
-      const sp = p.match(/^\/sites\/([a-z]+)-service(\.html)?$/);
-      if (sp) return Response.redirect(url.origin + '/' + sp[1] + '/service', 302);
+      const sp = p.match(/^\/sites\/([a-z]+)-(service|friends)(\.html)?$/);
+      if (sp) return Response.redirect(url.origin + '/' + sp[1] + '/' + sp[2], 302);
       if (p.startsWith('/img/')) return await getImage(p.slice(5), env, req);
       if (p.startsWith('/api/')) return await api(req, env, url);
     } catch (e) {
@@ -117,7 +117,8 @@ async function siteRoute(req, env, url, site, rest) {
   let path = rest.replace(/\.html$/, '');
   if (path === '/index') path = '/';
   if (path === '/admin') return Response.redirect(url.origin + '/admin', 302);
-  if (path === '/service') path = '/sites/' + site + '-service'; // 서비스별 서비스 소개 페이지
+  // 서비스별 전용 페이지: /selb/service → sites/selb-service.html, /selb/friends → sites/selb-friends.html (셀브 친구들)
+  if (path === '/service' || path === '/friends') path = '/sites/' + site + '-' + path.slice(1);
   const res = await env.ASSETS.fetch(new Request(url.origin + path + url.search, req));
   const meta = SITE_META[site];
   // 서비스별 전용 페이지(/sites/…)는 자기 제목을 그대로 쓴다

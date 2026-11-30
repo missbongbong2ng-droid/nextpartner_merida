@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>셀브 친구들 - SelB BLOG</title>
+  <meta name="description" content="셀브 로고의 일곱 색에서 태어난 셀브 친구들. 셀비·피비·비비·아이비·뉴비·링비·레비가 셀프 브랜딩의 한 가지 일씩 맡아 도와드려요.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* 셀브 친구들 소개 (원본 소개: https://selb.ai/team) */
+    .fr-hero { position: relative; overflow: hidden; background: #CFE3FF url('/assets/img/selb/friends/hero-meadow.webp') center right / cover no-repeat; }
+    .fr-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,.9) 0%, rgba(255,255,255,.72) 34%, rgba(255,255,255,0) 62%); }
+    .fr-hero .wrap { position: relative; min-height: 560px; display: flex; flex-direction: column; justify-content: center; padding-top: 56px; padding-bottom: 56px; }
+    .fr-eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .14em; color: var(--brand); }
+    .fr-hero h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.2; letter-spacing: -.04em; margin: 14px 0 16px; }
+    .fr-hero h1 span { color: var(--brand); }
+    .fr-hero p { max-width: 460px; color: var(--ink-2); font-size: 17px; margin: 0 0 28px; }
+    .fr-hero .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-lg { height: 50px; padding: 0 24px; font-size: 16px; border-radius: 12px; }
+
+    .fr-sec { padding: 88px 0; }
+    .fr-sec.alt { background: var(--bg-2); }
+    .fr-head { text-align: center; margin-bottom: 40px; }
+    .fr-head h2 { font-size: 32px; letter-spacing: -.03em; margin: 10px 0 8px; }
+    .fr-head p { color: var(--ink-2); margin: 0; }
+
+    /* 일곱 친구 카드 */
+    .fr-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; }
+    .fr-card { display: block; text-align: center; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px 10px 16px; transition: transform .2s ease, box-shadow .2s ease; }
+    .fr-card:hover { transform: translateY(-4px); box-shadow: 0 10px 26px rgba(27,32,51,.08); }
+    .fr-card .pic { position: relative; aspect-ratio: 1; border-radius: 14px; background: var(--fs); margin-bottom: 12px; }
+    .fr-card .pic img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; }
+    .fr-card b { display: block; font-size: 17px; }
+    .fr-card .code { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--fc); margin: 2px 0 6px; }
+    .fr-card .role { display: block; font-size: 13px; font-weight: 700; color: var(--ink); }
+    .fr-card .short { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* 친구별 소개 */
+    .fr-one { padding: 72px 0; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+    .fr-one-top { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+    .fr-one:nth-child(even) .fr-one-top .scene { order: 2; }
+    .fr-one .scene { border-radius: 20px; overflow: hidden; background: var(--fs); aspect-ratio: 900 / 672; }
+    .fr-one .scene img { width: 100%; height: 100%; object-fit: cover; }
+    .fr-one .who { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .fr-one .who img { width: 76px; height: 76px; object-fit: contain; }
+    .fr-one .who .code { font-size: 12px; font-weight: 800; letter-spacing: .08em; color: var(--fc); }
+    .fr-one h3 { font-size: 34px; letter-spacing: -.03em; margin: 0; line-height: 1.2; }
+    .fr-one h3 small { font-size: 16px; font-weight: 600; color: var(--muted); margin-left: 8px; letter-spacing: 0; }
+    .fr-one .role { display: inline-block; font-size: 14px; font-weight: 800; color: var(--fc); background: var(--fs); padding: 4px 12px; border-radius: 999px; margin: 6px 0 14px; }
+    .fr-one .line { font-size: 19px; font-weight: 600; line-height: 1.6; margin: 0 0 18px; }
+    .fr-one .sym { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--fc); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--ink-2); }
+    .fr-one .sym b { color: var(--ink); white-space: nowrap; }
+    .fr-one .cap { font-size: 13px; color: var(--muted); margin-top: 10px; }
+    .fr-sub { font-size: 15px; font-weight: 800; margin: 36px 0 12px; }
+    .fr-life { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .fr-life figure { margin: 0; }
+    .fr-life img { width: 100%; aspect-ratio: 900 / 672; object-fit: cover; border-radius: 12px; background: var(--fs); }
+    .fr-life figcaption { font-size: 12px; color: var(--ink-2); margin-top: 6px; line-height: 1.45; }
+    .fr-faces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .fr-faces figure { margin: 0; text-align: center; background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--fc); border-radius: 14px; padding: 10px 6px 8px; }
+    .fr-faces img { width: 70%; aspect-ratio: 1; object-fit: contain; margin: 0 auto; }
+    .fr-faces figcaption { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-top: 4px; }
+
+    /* 다 함께 */
+    .fr-together { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .fr-together figure { margin: 0; }
+    .fr-together img { width: 100%; border-radius: 18px; aspect-ratio: 1000 / 747; object-fit: cover; background: #E8ECF8; }
+    .fr-together figcaption { font-size: 14px; color: var(--ink-2); margin-top: 8px; text-align: center; }
+
+    .fr-end { position: relative; overflow: hidden; color: #fff; background: #1B2A6B url('/assets/img/selb/friends/end-sunrise.webp') center / cover no-repeat; }
+    .fr-end::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,22,64,.78) 0%, rgba(14,22,64,.45) 45%, rgba(14,22,64,0) 70%); }
+    .fr-end .wrap { position: relative; min-height: 440px; display: flex; flex-direction: column; justify-content: center; }
+    .fr-end h2 { font-size: clamp(28px, 4vw, 42px); line-height: 1.3; letter-spacing: -.03em; margin: 10px 0 14px; }
+    .fr-end p { max-width: 440px; color: rgba(255,255,255,.85); margin: 0 0 24px; }
+    .fr-end .fr-eyebrow { color: #C9D3FF; }
+    .fr-end .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
+    .fr-note { text-align: center; font-size: 13px; color: var(--muted); padding: 28px 0 0; }
+    .fr-note a { color: var(--brand); font-weight: 600; }
+
+    @media (max-width: 960px) {
+      .fr-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .fr-one-top { grid-template-columns: 1fr; gap: 24px; }
+      .fr-one:nth-child(even) .fr-one-top .scene { order: 0; }
+      .fr-life { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .fr-hero { background-position: 70% center; }
+      .fr-hero::before { background: linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.8) 55%, rgba(255,255,255,.2) 100%); }
+      .fr-hero .wrap { min-height: 520px; justify-content: flex-start; padding-top: 44px; }
+      .fr-sec { padding: 60px 0; }
+      .fr-head h2 { font-size: 26px; }
+      .fr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fr-one { padding: 52px 0; }
+      .fr-one h3 { font-size: 28px; }
+      .fr-one .line { font-size: 17px; }
+      .fr-life { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fr-faces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .fr-together { grid-template-columns: 1fr; }
+      .fr-end::before { background: rgba(14,22,64,.55); }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+  <!-- posts.js: 애니메이션 게시판 영상을 보여 주려고 (발행된 것만) -->
+  <script src="posts.js"></script>
+  <script src="assets/common.js"></script>
+  <script>renderHeader(null, 'friends');</script>
+
+  <main>
+    <section class="fr-hero">
+      <div class="wrap">
+        <div class="fr-eyebrow">SELB FRIENDS</div>
+        <h1>나를 브랜드로 만드는<br><span>일곱 친구</span>를 소개해요</h1>
+        <p>셀브 로고의 일곱 색에서 태어났어요. 셀프 브랜딩의 한 가지 일씩 맡아, 그 화면에서 먼저 말을 걸어요.</p>
+        <div class="btns">
+          <a class="btn btn-primary btn-lg" href="#friends">친구들 보기</a>
+          <a class="btn btn-lg cta-link" href="#" target="_blank" rel="noopener">SelB 시작하기</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="fr-sec" id="friends">
+      <div class="wrap">
+        <div class="fr-head">
+          <div class="fr-eyebrow">SEVEN FRIENDS</div>
+          <h2>맡은 일은 달라도, 늘 함께</h2>
+          <p>친구를 누르면 자세한 이야기로 이동해요.</p>
+        </div>
+        <div class="fr-grid" id="frGrid"></div>
+      </div>
+    </section>
+
+    <!-- 셀브 친구들 애니메이션: 관리자 '영상' 탭 → 게시판 '애니메이션'에 올려 공개하면 여기와 블로그 '애니메이션' 메뉴에 나온다 -->
+    <section class="fr-sec alt" id="frAnim" hidden>
+      <div class="wrap">
+        <div class="fr-head">
+          <div class="fr-eyebrow">ANIMATION</div>
+          <h2>셀브 친구들 애니메이션</h2>
+          <p>일곱 친구가 움직이는 짧은 이야기를 모았어요. 누르면 바로 재생돼요.</p>
+        </div>
+        <div class="vd-grid" id="frAnimList"></div>
+        <p class="fr-note"><a href="index.html?cat=anim">애니메이션 모두 보기 →</a></p>
+      </div>
+    </section>
+
+    <section id="frList"></section>
+
+    <section class="fr-sec alt">
+      <div class="wrap">
+        <div class="fr-head">
+          <div class="fr-eyebrow">TOGETHER</div>
+          <h2>일곱이 함께 노는 날</h2>
+          <p>각자 맡은 일을 마치면, 일곱 친구는 늘 함께 모여요.</p>
+        </div>
+        <div class="fr-together" id="frTogether"></div>
+        <p class="fr-note">그림은 셀브 캐릭터 원본을 바탕으로 그림 AI로 만들었어요. · <a href="https://selb.ai/team" target="_blank" rel="noopener">SelB 브랜드 팀 페이지</a></p>
+      </div>
+    </section>
+
+    <section class="fr-end">
+      <div class="wrap">
+        <div class="fr-eyebrow">LET'S START</div>
+        <h2>일곱 친구와 함께<br>나만의 브랜드를 시작해요</h2>
+        <p>가입하면 뉴비가 먼저 인사해요. 명함부터 프로필까지 친구들이 한 가지씩 도와드려요.</p>
+        <div class="btns" style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-lg cta-link" href="#" target="_blank" rel="noopener">무료로 시작하기</a>
+          <a class="btn btn-lg btn-ghost" href="index.html">블로그 글 보기</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+
+  <script>
+    renderFooter();
+    document.querySelectorAll('.cta-link').forEach(a => a.href = SITE.ctaUrl);
+    const sty = f => `--fc:${f.color};--fs:${f.soft}`;
+
+    document.getElementById('frGrid').innerHTML = SELB_FRIENDS.map(f => `
+      <a class="fr-card" href="#${f.id}" style="${sty(f)}">
+        <div class="pic"><img src="${friendImg(f, 'cut')}" alt="${esc(f.name)}" loading="lazy"></div>
+        <b>${esc(f.name)}</b><span class="code">${esc(f.code)}</span>
+        <span class="role">${esc(f.role)}</span><span class="short">${esc(f.short)}</span>
+      </a>`).join('');
+
+    document.getElementById('frList').innerHTML = SELB_FRIENDS.map(f => `
+      <article class="fr-one" id="${f.id}" style="${sty(f)}">
+        <div class="wrap">
+          <div class="fr-one-top">
+            <div class="scene"><img src="${friendImg(f, 'scene')}" alt="${esc(f.name + ' - ' + f.scene)}" loading="lazy"></div>
+            <div>
+              <div class="who"><img src="${friendImg(f)}" alt="" loading="lazy"><span class="code">${esc(f.code)} · ${esc(f.en)}</span></div>
+              <h3>${esc(f.name)}<small>${esc(f.code)}</small></h3>
+              <span class="role">${esc(f.role)}</span>
+              <p class="line">${esc(f.line)}</p>
+              <div class="sym"><b>${esc(f.symbol)}</b><span>${esc(f.symbolLine)}</span></div>
+              <p class="cap">${esc(f.scene)}</p>
+            </div>
+          </div>
+          <div class="fr-sub">${esc(f.name)}의 하루</div>
+          <div class="fr-life">${f.life.map((t, i) => `<figure><img src="${friendImg(f, 'life' + (i + 2))}" alt="${esc(t)}" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join('')}</div>
+          <div class="fr-sub">${esc(f.name)}의 표정</div>
+          <div class="fr-faces">${FRIEND_FACES.map(([k, t]) => `<figure><img src="${friendImg(f, k)}" alt="${esc(f.name + ' ' + t)}" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join('')}</div>
+        </div>
+      </article>`).join('');
+
+    // 애니메이션 (발행된 것이 있을 때만 보인다)
+    try {
+      const anims = videoPosts('anim');
+      if (anims.length) {
+        const sec = document.getElementById('frAnim');
+        document.getElementById('frAnimList').innerHTML = anims.slice(0, 8).map(videoCard).join('');
+        sec.hidden = false;
+        setupVideoModal(anims, sec);
+      }
+    } catch (e) {}
+
+    document.getElementById('frTogether').innerHTML = FRIENDS_TOGETHER.map(([k, t]) =>
+      `<figure><img src="${FRIEND_IMG + k}.webp" alt="${esc(t)}" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join('');
+  </script>
+</body>
+</html>
